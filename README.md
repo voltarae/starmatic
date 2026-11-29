@@ -17,7 +17,13 @@ Starmatic was called Goal Galaxy. Goal Galaxy (and Syllabus Quest) files open in
 
 ## Orbit, your star bot
 
-Orbit is a little pixel-art space robot who lives in your sky. She tells you the one thing worth doing next (an overdue quest, what's due this week and how much it's worth, a galaxy that's close to leveling up), and she helps you remember what you learn.
+Orbit is a little pixel-art space robot who lives in your sky, and she's your guide through it. Her **Plan** tab (the first thing on the Orbit tab) reads your whole sky and lines up:
+
+- **Now:** what to do today. Setting up comes first (your goal, a galaxy, its stars, connecting a class), then overdue quests, what's due this week and how much it's worth, the daily quiz, and the next star to light in the galaxy you're working on.
+- **Coming up:** quests due in the next month, the star after this one, your next galaxy, and the galaxies about to open.
+- **Your way through the sky:** every galaxy in the order you meet it, with its level and stars. Tap **Focus here** and Orbit walks you through that galaxy's stars one at a time.
+
+Each step has a button that does it (opens the quest, logs study on that star, starts the quiz), and a step goes away by itself once it's done. On the Sky tab, her card shows the step to do now; **What else?** goes through the rest. She also helps you remember what you learn.
 
 - **Feed her snacks.** A snack is a short note of something you learned, filed under a galaxy: a fact, a term, a list of key points, steps in order, a picture, a formula, an important person, or a date. Paste bulleted or numbered notes and she picks the right kind.
 - **She quizzes you.** Pick the answer, name the picture or the person, fill in a missing point, tap steps or dates into order. She brings back what you miss sooner.
@@ -29,13 +35,13 @@ Snacks and Orbit are saved in your sky, so they're in your backups and your Star
 
 ## Build a sky with AI or a worksheet
 
-Open **Guide** in the game. You don't have to type a sky in star by star:
+Open **Build** in the game (it was called Guide). You don't have to type a sky in star by star:
 
-- **Let an AI map your goal.** Copy the prompt into Claude or another AI assistant and add your goal at the end. It asks a few questions, then answers with a sky: galaxies in the order to learn them, stars you can be seen doing, and optional stages of quests. Paste its whole answer into the Guide.
-- **Fill in a worksheet by hand.** Download the plain-text worksheet (or fill it in right in the Guide): your goal, a block for each galaxy with its stars, and a class if you want one. Open the filled-in page in the Guide.
+- **Let an AI map your goal.** Copy the prompt into Claude or another AI assistant and add your goal at the end. It asks a few questions, then answers with a sky: galaxies in the order to learn them, stars you can be seen doing, and optional stages of quests. Paste its whole answer into Build.
+- **Fill in a worksheet by hand.** Download the plain-text worksheet (or fill it in right in Build): your goal, a block for each galaxy with its stars, and a class if you want one. Open the filled-in page in Build.
 - **Have a class syllabus?** Use **Classes → Add a syllabus**. It reads the pasted text, has its own AI prompt for messy syllabi, and lets you check every quest first.
 
-If you already have a sky, **Add to my sky** (in Guide and in Save) tells you what a file would add, then adds it. Nothing you have is removed or overwritten: a galaxy or class you already have only gains the stars and quests it's missing, and due dates for quests that have none, so adding the same file twice changes nothing. **Open this file** replaces your sky instead.
+If you already have a sky, **Add to my sky** (in Build and in Save) tells you what a file would add, then adds it. Nothing you have is removed or overwritten: a galaxy or class you already have only gains the stars and quests it's missing, and due dates for quests that have none, so adding the same file twice changes nothing. **Open this file** replaces your sky instead.
 
 ## Offline, and on your home screen
 

@@ -59,12 +59,11 @@ textarea{line-height:1.4}
 .num{font-variant-numeric:tabular-nums}
 .kick{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);margin:0}
 
-.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:1.1rem;border-bottom:4px solid var(--ink)}
-.brand{display:block;line-height:0}
-.top .mark{display:block;height:2.6rem;width:auto}
-.top nav{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.95rem}
-.top nav a{text-decoration:none;font-weight:700}
-.top nav a:hover{text-decoration:underline}
+/* The menu bar: every section is one tap away in a bar that stays at the top while you scroll. */
+.top{position:sticky;top:0;z-index:15;background:var(--paper);display:flex;align-items:center;gap:.8rem;padding-block:.5rem;border-bottom:4px solid var(--ink)}
+.brand{display:block;line-height:0;flex:none}
+.top .mark{display:block;height:2.4rem;width:auto}
+@media (max-width:699px){.top .brand{display:none}}
 
 .hero{padding-block:1.6rem .4rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:1rem;align-items:center}
 .hero-text{display:flex;flex-direction:column;gap:.6rem;min-width:0}
@@ -94,7 +93,7 @@ textarea{line-height:1.4}
 main{display:flex;flex-direction:column;gap:1.8rem;padding-block:1.2rem 3rem}
 .bar-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 .tab{border-color:var(--rule);font-weight:400;padding:.35rem .75rem}
-.tab[aria-pressed="true"]{border-color:var(--ink);font-weight:700;background:var(--soft)}
+.tab[aria-pressed="true"],.tab[aria-selected="true"]{border-color:var(--ink);font-weight:700;background:var(--soft)}
 .note{border:2px dashed var(--ink);padding:.7rem .9rem;display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
 
 .course h2{font-size:clamp(2.4rem,7vw,4rem)}
@@ -168,11 +167,31 @@ section.box{border-top:4px solid var(--ink);padding-top:.8rem;display:flex;flex-
 .badge.on .e{filter:none;opacity:1}
 .badge.on{border:2px solid var(--ink);background:var(--teal-soft);color:var(--ink);font-weight:700;box-shadow:3px 3px 0 var(--teal)}
 
-.sheet{position:fixed;inset:0;background:#0d0d0d99;display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.sheet-card{background:var(--paper);width:100%;max-width:720px;max-height:94%;overflow:auto;border-top:4px solid var(--ink);
-  padding:1.2rem max(16px,env(safe-area-inset-right,0px)) calc(1.2rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:.9rem}
-@media (min-width:760px){.sheet{align-items:center}.sheet-card{border:4px solid var(--ink)}}
+/* Pages: a form or a galaxy's details opens as its own page (never a pop-up over the game). Its buttons sit in a
+   bar at the top that stays in reach while you scroll, and Back returns you to where you were. */
+body.paged > .wrap{display:none}
+#sheet{max-width:760px;margin:0 auto}
+.sheet-card{background:var(--paper);display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.sheet-bar{position:sticky;top:0;z-index:15;background:var(--paper);border-bottom:4px solid var(--ink);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;
+  padding:.5rem max(16px,env(safe-area-inset-right,0px)) .5rem max(16px,env(safe-area-inset-left,0px))}
+.sheet-bar{align-items:flex-start}
+.sheet-bar .back{border-color:var(--ink);flex:none;padding-inline:.6rem}
+.sheet-bar .acts{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end}
+.sheet-bar .acts button,.sheet-bar .acts a{padding-inline:.65rem}
+.sheet-msg{flex-basis:100%}
+.sheet-msg > *{margin:0}
+.sheet-msg:not(:has(> :not(:empty))){display:none}
+.sheet-body{padding:1.2rem max(16px,env(safe-area-inset-right,0px)) calc(2.5rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:.9rem}
+.sheet-body:focus{outline:none}
 .sheet-card h3{font-size:2.4rem}
+.sheet-card h3:focus{outline:none}
+.sheet-foot{border-top:2px dashed var(--rule);padding-top:.9rem;justify-content:flex-start !important}
+/* Room for fingers: buttons and fields are at least 44px tall (Apple's and WCAG's comfortable size). */
+button,a.btnlink,select,input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:44px}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--teal-deep)}
+.preview td input,.preview td select{min-height:36px}
+details summary{padding-block:.55rem}
+button.chip{min-height:40px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 label{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--gray);min-width:0}
 label.check{flex-direction:row;align-items:center;gap:.5rem;color:var(--ink);font-size:1rem}
@@ -210,8 +229,13 @@ details summary{cursor:pointer;font-weight:700}
 @media (prefers-reduced-motion:reduce){.swarm{display:none}}
 
 /* ---- Starmatic additions ---- */
-.views{display:flex;gap:.5rem;flex-wrap:wrap;padding-block:.9rem 0}
-.views .tab{font-size:1rem}
+.views{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.3rem}
+.views .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-height:54px;padding:.3rem 0;
+  font-size:.72rem;letter-spacing:-.02em;line-height:1.1;border-color:transparent;background:none;min-width:0}
+.views .tab .ic{font-size:1.4rem;line-height:1}
+.views .tab .lb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.views .tab[aria-current="page"]{border-color:var(--ink);background:var(--teal-soft);font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+@media (min-width:700px){.views .tab{flex-direction:row;gap:.4rem;font-size:.95rem;min-height:48px}.views .tab .ic{font-size:1.15rem}}
 .goalcard{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem}
 @media (max-width:680px){.goalcard{grid-template-columns:minmax(0,1fr)}}
 .goalcard .card h2{font-size:clamp(2.6rem,9vw,4.6rem);color:#fff;word-break:break-word}
@@ -351,6 +375,27 @@ button.gold{background:#f6c35a;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .orb-item b{font-family:var(--head);font-weight:400;font-size:1.25rem;letter-spacing:.03em}
 .orb-item small{color:var(--gray)}
 .orb-item button{font-size:.85rem;padding:.25rem .6rem}
+/* Orbit's plan: steps for now, what's coming up, and the way through the sky */
+.plan-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem}
+@media (max-width:760px){.plan-cols{grid-template-columns:minmax(0,1fr)}}
+.plan-cols h4,.orb-panel h4{font-weight:700;margin:0 0 .4rem}
+.tasks,.psteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.task{border:2px solid var(--ink);padding:.6rem .7rem;display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.4rem .6rem;align-items:start;background:var(--paper)}
+.task.first{background:var(--teal-soft);box-shadow:4px 4px 0 var(--teal)}
+.task .ic{font-size:1.4rem;line-height:1.2;text-align:center}
+.task .txt{overflow-wrap:anywhere}
+.task .end,.pstep .end{grid-column:2;display:flex;gap:.5rem;flex-wrap:wrap}
+.pstep{border:2px solid var(--ink);border-left:8px solid var(--gc,var(--ink));padding:.6rem .7rem;display:grid;grid-template-columns:52px minmax(0,1fr);gap:.4rem .7rem;align-items:center}
+.pstep .pic{width:52px;height:52px;background:var(--night);border:2px solid var(--ink);padding:3px;display:flex;align-items:center;justify-content:center}
+.pstep .pic svg{width:100%;height:100%}
+.pstep .txt{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.pstep .txt b{font-family:var(--head);font-weight:400;font-size:1.5rem;line-height:1}
+.pstep.s-focus{box-shadow:4px 4px 0 var(--gc,var(--teal));background:var(--teal-soft)}
+.pstep.s-locked{border-style:dashed;opacity:.75}
+.pstep.s-done .txt b::after{content:" ✓";color:var(--good)}
+.pstep.s-goal{border-left-color:#f6c35a;background:var(--night);color:#fff}
+.pstep.s-goal .sub{color:#cfeff0}
+@media (min-width:640px){.pstep{grid-template-columns:52px minmax(0,1fr) auto}.pstep .end{grid-column:auto;justify-content:flex-end}}
 
 </style>
 </head>
@@ -642,14 +687,38 @@ function pathSVG(c,s){
   </svg><p class="sub" style="margin:.3rem 0 0">Solid line: grade locked in. Dashed line: a perfect run. Teal diamond: a perfect score. The star is where you are now; the supernova is 100%.</p>`;
 }
 
-// ---------------- Pop-up sheets ----------------
+// ---------------- Pages (these used to pop up) ----------------
+// A form or a galaxy's details opens as its own page in place of the game, which is easier on a phone or an
+// iPad than a pop-up: it scrolls like any page, the keyboard can't hide it, and its buttons sit in a bar at the
+// top. Each page is written with its buttons in a last ".actions" row; openSheet moves them up into the bar.
+// Cancel and Close become the bar's Back button, and Delete stays at the bottom, away from Save.
+let sheetFrom = null;
 function openSheet(html, mount){
   const sh = $("#sheet");
-  sh.innerHTML = `<div class="sheet" data-close="1"><div class="sheet-card" role="dialog" aria-modal="true">${html}</div></div>`;
-  sh.hidden = false; mount && mount(sh.querySelector(".sheet-card"));
-  const f = sh.querySelector("input,textarea,select"); f && f.focus();
+  if (sh.hidden) sheetFrom = {y: scrollY, el: document.activeElement};
+  sh.innerHTML = `<section class="sheet-card" aria-labelledby="sheet-h">
+    <div class="sheet-bar"><button class="back" data-close="1">← Back</button><div class="acts" role="group" aria-label="Actions"></div><div class="sheet-msg"></div></div>
+    <div class="sheet-body" tabindex="-1">${html}</div></section>`;
+  const card = sh.firstElementChild, body = card.querySelector(".sheet-body"), acts = card.querySelector(".acts");
+  const h = body.querySelector("h3"); if (h){ h.id = "sheet-h"; h.tabIndex = -1; }
+  const row = [...body.children].filter(e => e.matches(".actions")).pop();
+  if (row){
+    row.querySelectorAll("[data-close]").forEach(b => b.remove());
+    [...row.children].filter(b => !/-del$/.test(b.id)).forEach(b => acts.appendChild(b));
+    if (row.children.length) row.classList.add("sheet-foot"); else row.remove();
+  }
+  // messages ("Give the quest a title.") show under the buttons that cause them
+  [...body.children].filter(e => e.matches('[role="alert"],[role="status"]')).forEach(e => card.querySelector(".sheet-msg").appendChild(e));
+  document.body.classList.add("paged"); sh.hidden = false;
+  mount && mount(card);
+  scrollTo(0, 0); (h || body).focus({preventScroll:true});
 }
-function closeSheet(){ $("#sheet").hidden = true; $("#sheet").innerHTML = ""; }
+function closeSheet(){
+  const sh = $("#sheet"); if (sh.hidden) return;
+  sh.hidden = true; sh.innerHTML = ""; document.body.classList.remove("paged");
+  const from = sheetFrom; sheetFrom = null;
+  if (from){ scrollTo(0, from.y); if (from.el && from.el.isConnected && from.el !== document.body) from.el.focus({preventScroll:true}); }
+}
 function armed(btn, label, fn){ if (btn.dataset.armed){ fn(); return; } btn.dataset.armed = "1"; btn.textContent = label; }
 
 function questSheet(q, isNew){
@@ -921,8 +990,9 @@ function exampleSky(){
 
 // ---------------- Drawing: the top tabs ----------------
 function render(daily){
-  const tabs = [["sky","🌌 Sky"],["orbit","🤖 " + esc(ON())],["classes","📚 Classes"],["study","📖 Study log"],["guide","🧭 Guide"],["file","💾 Save"]];
-  $("#views").innerHTML = tabs.map(([k,n]) => `<button class="tab" data-view="${k}" aria-pressed="${k===view}">${n}</button>`).join("");
+  // "guide" is the Build page (build a sky with AI or a worksheet); it was called Guide before Orbit became your guide
+  const tabs = [["sky","🌌","Sky"],["orbit","🤖",esc(ON())],["classes","📚","Classes"],["study","📖","Study"],["guide","🛠️","Build"],["file","💾","Save"]];
+  $("#views").innerHTML = tabs.map(([k,i,n]) => `<button class="tab" data-view="${k}"${k===view ? ` aria-current="page"` : ""}><span class="ic" aria-hidden="true">${i}</span><span class="lb">${n}</span></button>`).join("");
   $("#note").innerHTML = S.example ? `<div class="note"><span>👋 This is an example sky: tap around and try it. Nothing is kept until you start your own.</span><button class="fill" data-act="own">Start my sky</button></div>` : (acctNote() || backupNote());
   const r = compute();
   $("#game").innerHTML = view === "classes" ? classesView(r) : view === "study" ? studyView(r) : view === "orbit" ? orbitView(r) : skyView(r);
@@ -994,11 +1064,15 @@ function galCard(g, r){
 }
 // Constellation map: galaxies with nothing before them sit at the bottom; each galaxy they open sits
 // a row higher; the goal shines at the top.
-function skySVG(r){
+function depths(){
   const byId = Object.fromEntries(S.galaxies.map(g => [g.id, g])), depth = {};
   const d = (g, seen) => { if (depth[g.id] != null) return depth[g.id]; if (seen.has(g.id)) return 0; seen.add(g.id);
     const p = g.after && byId[g.after.id]; return depth[g.id] = p ? d(p, seen) + 1 : 0; };
   S.galaxies.forEach(g => d(g, new Set()));
+  return depth;
+}
+function skySVG(r){
+  const depth = depths();
   const rows = []; S.galaxies.forEach(g => (rows[depth[g.id]] ??= []).push(g));
   const W = 1000, rowH = 210, H = 230 + rows.length*rowH, pos = {};
   rows.forEach((row, ri) => row.forEach((g, i) => { pos[g.id] = [W*(i+1)/(row.length+1) + (ri%2 ? 30 : -30)*(row.length>1?1:0), H - 120 - ri*rowH]; }));
@@ -1145,13 +1219,13 @@ function opensChain(fromId, targetId){ let g = gById(fromId), n = 0; while (g &&
 function goalSheet(then){
   openSheet(`
     <p class="kick">🎯 Your goal</p><h3>What are you working toward?</h3>
-    <label>Goal<input id="o-title" value="${esc(S.goal.title)}" placeholder="Cinematographer"></label>
-    <label>Why it matters to you (optional)<textarea id="o-why" rows="3">${esc(S.goal.why)}</textarea></label>
-    <div id="o-err" class="err" role="alert"></div>
-    <div class="actions"><button class="plain" data-close="1">${then ? "Later" : "Cancel"}</button><button class="fill" id="o-save">Save</button></div>`,
-  card => card.querySelector("#o-save").onclick = () => {
-    const t = $("#o-title").value.trim(); if (!t) return $("#o-err").textContent = "Name your goal.";
-    S.goal = {title:t, why:$("#o-why").value.trim()}; closeSheet(); commit();
+    <label>Goal<input id="goal-title" value="${esc(S.goal.title)}" placeholder="Cinematographer"></label>
+    <label>Why it matters to you (optional)<textarea id="goal-why" rows="3">${esc(S.goal.why)}</textarea></label>
+    <div id="goal-err" class="err" role="alert"></div>
+    <div class="actions"><button class="plain" data-close="1">${then ? "Later" : "Cancel"}</button><button class="fill" id="goal-save">Save</button></div>`,
+  card => card.querySelector("#goal-save").onclick = () => {
+    const t = $("#goal-title").value.trim(); if (!t) return $("#goal-err").textContent = "Name your goal.";
+    S.goal = {title:t, why:$("#goal-why").value.trim()}; closeSheet(); commit();
     if (then) then(); else toast("🎯 Goal set");
   });
 }
@@ -1363,7 +1437,7 @@ function reviewSheet(course){
         <td><input id="d${i}" type="date" value="${esc(q.due||"")}" aria-label="Due date"></td>
         <td><input id="p${i}" inputmode="decimal" value="${q.max}" aria-label="Points" style="width:5rem"></td></tr>`).join("")}</tbody></table></div>` : ""}
     <div id="r-err" class="err" role="alert"></div>
-    <div class="actions"><button class="plain" id="r-back">Back</button><button class="fill" id="r-go">Start the class</button></div>`,
+    <div class="actions"><button class="plain" id="r-back">Change the text</button><button class="fill" id="r-go">Start the class</button></div>`,
   card => {
     card.querySelector("#r-back").onclick = importSheet;
     card.querySelector("#r-go").onclick = () => {
@@ -2035,7 +2109,7 @@ function orbitBlank(){ return {xp:0, fuel:60, at:todayISO(), wear:[], streak:0, 
 function orbitFrom(o){
   const b = orbitBlank(); if (!o || typeof o !== "object") return b;
   const d = /^\d{4}-\d{2}-\d{2}$/;
-  return {...(orbName(o.name) ? {name:orbName(o.name)} : {}), xp:Math.max(0, Math.round(+o.xp||0)), fuel:Math.min(100, Math.max(0, Math.round(+o.fuel||0))), at: d.test(o.at||"") ? o.at : b.at,
+  return {...(orbName(o.name) ? {name:orbName(o.name)} : {}), ...(typeof o.focus === "string" && o.focus ? {focus:o.focus.slice(0, 64)} : {}), xp:Math.max(0, Math.round(+o.xp||0)), fuel:Math.min(100, Math.max(0, Math.round(+o.fuel||0))), at: d.test(o.at||"") ? o.at : b.at,
     wear:(Array.isArray(o.wear) ? o.wear : []).filter(id => ORB_GEAR.some(g => g.id === id)),
     streak:Math.max(0, +o.streak||0), best:Math.max(0, +o.best||0),
     daily:{last: d.test(o.daily?.last||"") ? o.daily.last : null, days:Math.max(0, +o.daily?.days||0)}};
@@ -2155,6 +2229,7 @@ const SNACK = {
   date:{name:"Countdown Cupcake", what:"A date or milestone", spr:[".....yy.....",".....RR.....","....kRRk....","..kkMMMMkk..",".kMMwMMMwMk.",".kMMMMMMMMk.",".kkkkkkkkkk.","..kolololk..","..kolololk..","...kololk...","...kkkkkk...","............"]},
 };
 const ORB_ICON = {
+  guide:["kkkkkkkkkkkk","kccckcccckck","kcRckccccRck","kccRkccccRck","kcccRccccRck","kccckRRRRcck","kccckcccccck","kccckcccYcck","kccckccYYYck","kccckcccYcck","kccckcccccck","kkkkkkkkkkkk"],
   quiz:["....kkkk....","...kyyyyk...","..kyykkyyk..","..kkk..kyk..",".......kyk..","......kyyk..",".....kyyk...",".....kyk....",".....kkk....",".....kyk....",".....kkk....","............"],
   gear:["....kkkk....","...kllllk...","..kllwlllk..",".kllwllllk..",".klllllllk..",".klllllllk..",".kllllllllk.",".kkkllllkkk.","kSSkkkkkkSSk","kSSSSSSSSSSk","kkkkkkkkkkkk","............"],
   on:[".....k.....","....kyk....","....kyk....","kkkkyYykkkk","kyyyYwYyyyk",".kyyYYYyyk.","..kyyyyyk..","..kyykyyk..",".kyk...kyk.",".kk.....kk.","..........."],
@@ -2163,23 +2238,108 @@ const ORB_ICON = {
 const memStars = n => `<span class="orb-mem" aria-label="${n} of 3 memory stars">${[0,1,2].map(i => gridSVG(i < n ? ORB_ICON.on : ORB_ICON.off)).join("")}</span>`;
 const fmtLong = d => { const [y,m,dd] = d.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); };
 
-// ---- What Orbit says: the most useful thing first ----
-function orbTips(r){
-  const tips = [], t = todayISO(), wk = iso(new Date(Date.now() + 7*DAY)), fuel = orbFuel();
-  if (S.orbit.daily.last !== t && S.snacks.length) tips.push({face:"wow", html:`Your <b>daily quiz</b> is ready: ${Math.min(DAILY_N, S.snacks.length)} questions, about 2 minutes.`, btn:["daily","Start daily quiz"]});
-  for (const c of S.courses){ const s = r.cs[c.id] || stats(c);
-    c.quests.filter(q => status(q) === "late").slice(0,2).forEach(q => tips.push({face:"oops", html:`Uh oh, <b>${esc(q.title)}</b> slipped past its date. Turn it in, and ask if late work still counts?`}));
-    c.quests.filter(q => !q.done && q.due && q.due >= t && q.due <= wk).sort((a,b) => (s.impact[b.id]||0) - (s.impact[a.id]||0)).slice(0,2)
-      .forEach(q => tips.push({face:"think", html:`<b>${esc(q.title)}</b> is due ${fmtDate(q.due)}${s.impact[q.id] ? `, and it's worth <b>${(s.impact[q.id]).toFixed(1)}%</b> of your grade` : ""}. Want to start it?`})); }
-  if (!S.snacks.length && S.galaxies.length) tips.push({face:"hungry", html:`I'm hungry for knowledge! Feed me a <b>snack</b> of something you learned, and I'll quiz you on it.`, btn:["feed",`Feed ${esc(ON())}`]});
-  const lastStudy = S.study.filter(e => e.kind !== "tutor").map(e => e.date).sort().pop();
-  if (lastStudy && daysBetween(lastStudy, t) >= 3) tips.push({face:"sleepy", html:`I missed you! It's been ${daysBetween(lastStudy, t)} days since you logged study. Even 20 minutes counts.`});
-  for (const g of S.galaxies){ const G = r.gx[g.id]; if (!G.locked && G.need && G.need - G.into <= Math.max(4, G.need/4) && G.level < 100)
-    tips.push({face:"stars", html:`${esc(g.emoji)} <b>${esc(g.name)}</b> is only ${G.need - G.into} XP from level ${G.level+1}. A quick quiz could do it!`}); }
-  if (fuel < 30 && S.snacks.length) tips.push({face:"hungry", html:`My star fuel is at <b>${fuel}%</b>… Feed me something you learned today?`, btn:["feed",`Feed ${esc(ON())}`]});
-  if (!tips.length) tips.push({face:"happy", html: S.galaxies.length ? `Hi! Your sky is looking bright. Feed me what you learn and I'll help it stick.` : `Hi, I'm ${esc(ON())}! Add a galaxy for a skill you're learning, then feed me snacks of what you learn.`});
-  return tips;
+// ---- Orbit the guide: what to do now, what's coming up, and the way through your sky ----
+// Orbit reads the whole sky (goal, galaxies, stars, classes, study and snacks) and lines up the next steps.
+// Nothing here is stored: a step disappears by itself once it's done (the quest is turned in, the star is lit).
+// The one thing she keeps is the galaxy you chose to focus on (S.orbit.focus).
+const PLAN_NOW = 5, PLAN_NEXT = 5;
+// The galaxies in the order you meet them: the ones open from the start, then each one they open.
+function skyPath(){ const d = depths(); return S.galaxies.map((g, i) => [g, i]).sort((a, b) => d[a[0].id] - d[b[0].id] || a[1] - b[1]).map(([g]) => g); }
+function guideFocus(r, path){
+  const pick = gById(S.orbit.focus);
+  if (pick && !r.gx[pick.id].locked) return pick;
+  const open = path.filter(g => !r.gx[g.id].locked);
+  return open.find(g => r.gx[g.id].level < g.target) || open[0] || null;
 }
+function guidePlan(r){
+  const t = todayISO(), wk = iso(new Date(Date.now() + 7*DAY)), month = iso(new Date(Date.now() + 30*DAY)), fuel = orbFuel();
+  const now = [], next = [], path = skyPath(), focus = guideFocus(r, path), name = esc(ON());
+  const gl = g => `${esc(g.emoji)} <b>${esc(g.name)}</b>`;
+  // 1. Setting up: a goal, galaxies, stars in them, classes connected
+  if (!S.goal.title) now.push({face:"think", icon:"🎯", html:`First, tell me your <b>goal</b>, the thing you're working toward. Then I can plan the way there.`, go:["goal","Set my goal"]});
+  if (!S.galaxies.length) now.push({face:"wow", icon:"🌌", html:`Add a <b>galaxy</b> for each skill your goal needs. Start with the one you're learning right now.`, go:["new-galaxy","Add a galaxy"]});
+  else if (focus && !focus.outcomes.length) now.push({face:"think", icon:"⭐", html:`${gl(focus)} has no stars yet. Add what you want to be able to do, one per line, and I'll walk you through them.`, go:["edit:" + focus.id,"Add stars"]});
+  for (const c of S.courses) if (!(c.galaxies||[]).length && S.galaxies.length) now.push({face:"think", icon:"📚", html:`<b>${esc(c.code||c.name)}</b> isn't lighting any galaxy yet. Connect it so its grades count.`, go:["feeds:" + c.id,"Connect it"]});
+  // 2. Class work: late first, then what's due this week; later dates are coming up
+  const quests = S.courses.flatMap(c => c.quests.map(q => [c, q])).sort((a, b) => (a[1].due||"9").localeCompare(b[1].due||"9"));
+  const worth = (c, q) => { const w = (r.cs[c.id] || stats(c)).impact[q.id]; return w ? `, and it's worth <b>${w.toFixed(1)}%</b> of your grade` : ""; };
+  quests.filter(([, q]) => status(q) === "late").forEach(([c, q]) => now.push({face:"oops", icon:"⏰", html:`Uh oh, <b>${esc(q.title)}</b> slipped past its date. Turn it in, and ask if late work still counts?`, go:[`quest:${c.id}:${q.id}`,"Open it"]}));
+  quests.filter(([, q]) => !q.done && q.due && q.due >= t && q.due <= wk).forEach(([c, q]) => now.push({face:"think", icon:"📜", html:`<b>${esc(q.title)}</b> is due ${q.due === t ? "today" : fmtDate(q.due)}${worth(c, q)}. Want to start it?`, go:[`quest:${c.id}:${q.id}`,"Open it"]}));
+  quests.filter(([, q]) => !q.done && q.due && q.due > wk && q.due <= month).forEach(([c, q]) => next.push({icon:"📜", html:`<b>${esc(q.title)}</b> is due ${fmtDate(q.due)} <span class="sub">(${esc(c.code||c.name)})</span>`, go:[`quest:${c.id}:${q.id}`,"Open"]}));
+  // 3. The daily quiz
+  if (S.snacks.length){
+    if (S.orbit.daily.last !== t) now.push({face:"wow", icon:"❓", html:`Your <b>daily quiz</b> is ready: ${Math.min(DAILY_N, S.snacks.length)} questions, about 2 minutes.`, go:["daily","Start daily quiz"]});
+    else next.push({icon:"❓", html:`Tomorrow's <b>daily quiz</b> keeps your day streak going (${S.orbit.daily.days} so far).`});
+  }
+  // 4. The galaxy you're working on: its next star, one at a time
+  if (focus && focus.outcomes.length){
+    const G = r.gx[focus.id], left = focus.outcomes.filter(o => !o.mastered);
+    if (left.length){
+      const o = left[0], lit = focus.outcomes.length - left.length;
+      now.push({key:"focus", face:"stars", icon:"⭐", html:`In ${gl(focus)}, work on the star <b>${esc(o.text)}</b>. Study it, feed me what you learn, and tap <b>I've got this</b> when you can do it. (${lit} of ${focus.outcomes.length} stars lit.)`,
+        go:[`study:${focus.id}:${o.id}`,"Log study"], alt:[`galaxy:${focus.id}`,`Open ${focus.name}`]});
+      if (left[1]) next.push({icon:"⭐", html:`Then the star <b>${esc(left[1].text)}</b> in ${esc(focus.name)}.`, go:[`galaxy:${focus.id}`,"Open"]});
+    } else if (G.level < focus.target) now.push({face:"stars", icon:"🌟", html:`Every star in ${gl(focus)} is lit! Keep studying to reach level ${focus.target}: ${focus.target - G.level} to go.`, go:[`study:${focus.id}`,"Log study"]});
+    else now.push({face:"stars", icon:"🏁", html:`${gl(focus)} reached its target! Pick your next galaxy in <b>Your way through the sky</b>.`});
+  }
+  // 5. Snacks, level-ups and checking in
+  if (!S.snacks.length && S.galaxies.length) now.push({face:"hungry", icon:"🍪", html:`I'm hungry for knowledge! Feed me a <b>snack</b> of something you learned, and I'll quiz you on it.`, go:["feed",`Feed ${ON()}`]});
+  for (const g of path){ const G = r.gx[g.id]; if (!G.locked && G.need && G.need - G.into <= Math.max(4, G.need/4) && G.level < 100)
+    now.push({face:"stars", icon:"⬆️", html:`${gl(g)} is only ${G.need - G.into} XP from level ${G.level+1}. ${S.snacks.some(s => s.galaxy === g.id) ? "A quick quiz could do it!" : "A little study could do it!"}`,
+      go: S.snacks.some(s => s.galaxy === g.id) ? ["quiz","Quiz me"] : [`study:${g.id}`,"Log study"]}); }
+  const lastStudy = S.study.filter(e => e.kind !== "tutor").map(e => e.date).sort().pop();
+  if (lastStudy && daysBetween(lastStudy, t) >= 3) now.push({face:"sleepy", icon:"💤", html:`I missed you! It's been ${daysBetween(lastStudy, t)} days since you logged study. Even 20 minutes counts.`, go:[focus ? `study:${focus.id}` : "new-galaxy","Log study"]});
+  if (fuel < 30 && S.snacks.length) now.push({face:"hungry", icon:"⛽", html:`My star fuel is at <b>${fuel}%</b>… Feed me something you learned today?`, go:["feed",`Feed ${ON()}`]});
+  // 6. Coming up in the sky: the next galaxy after this one, and the galaxies about to open
+  const after = focus && path.find(g => g !== focus && !r.gx[g.id].locked && r.gx[g.id].level < g.target);
+  if (after) next.push({icon:"🪐", html:`After ${esc(focus.name)}, your next galaxy is ${gl(after)}.`, go:[`focus:${after.id}`,"Focus on it"]});
+  path.filter(g => r.gx[g.id].locked && gById(g.after.id)).map(g => [g, gById(g.after.id)]).map(([g, a]) => [g, a, g.after.level - r.gx[a.id].level])
+    .sort((x, y) => x[2] - y[2]).slice(0, 2).forEach(([g, a, n]) => next.push({icon:"🔓", html:`${gl(g)} opens when ${esc(a.name)} reaches level ${g.after.level} (${n} level${n === 1 ? "" : "s"} to go).`, go:[`galaxy:${g.id}`,"Open"]}));
+  if (!now.length) now.push({face:"happy", icon:"✨", html: S.galaxies.length ? `You're all caught up! Your sky is looking bright. Feed me what you learn and I'll help it stick.` : `Hi, I'm ${name}! Tell me your goal and I'll guide you there.`});
+  // the star you're working on always makes the list, even on a busy week
+  const top = now.slice(0, PLAN_NOW), mine = now.find(x => x.key === "focus");
+  if (mine && !top.includes(mine)) top[PLAN_NOW - 1] = mine;
+  return {now, top, next: next.slice(0, PLAN_NEXT), path, focus};
+}
+// What Orbit says: the most useful step first. Talk goes through the rest.
+function orbTips(r){ return guidePlan(r).now.map(x => ({face:x.face || "happy", html:x.html, btn:x.go})); }
+// A step's button. The quiz and feeding buttons are Orbit's own; everything else goes through guideGo().
+function goBtn([go, label], cls = "gold"){
+  return ["daily","feed","quiz"].includes(go) ? `<button class="${cls}" data-orb="${go}">${esc(label)}</button>` : `<button class="${cls}" data-go="${esc(go)}">${esc(label)}</button>`;
+}
+function guideHTML(r){
+  const P = guidePlan(r), step = (x, i, main) => `<li class="task${main && i === 0 ? " first" : ""}"><span class="ic" aria-hidden="true">${x.icon}</span>
+    <div class="txt">${x.html}</div>${x.go || x.alt ? `<div class="end">${x.go ? goBtn(x.go, main && i === 0 ? "gold" : "plain") : ""}${x.alt ? goBtn(x.alt, "plain") : ""}</div>` : ""}</li>`;
+  const pathRow = g => { const G = r.gx[g.id], a = g.after && gById(g.after.id), on = P.focus === g;
+    const st = G.locked ? "locked" : G.level >= g.target ? "done" : on ? "focus" : "open";
+    const lit = g.outcomes.filter(o => o.mastered).length;
+    const say = {locked:`🔒 Opens when ${a ? esc(a.name) : "another galaxy"} reaches level ${g.after ? g.after.level : ""}`, done:"✓ At its target", focus:"▶ Working on it now", open:"Open"}[st];
+    return `<li class="pstep s-${st}" style="--gc:${colorOf(g)}"><span class="pic" aria-hidden="true">${sprite(G.stage)}</span>
+      <div class="txt"><b>${esc(g.emoji)} ${esc(g.name)}</b><span class="sub num">Level ${G.level} of ${g.target} · ${lit} of ${g.outcomes.length} star${g.outcomes.length === 1 ? "" : "s"} lit</span><span class="sub">${say}</span>
+        <span class="meter ink" style="height:8px"><i style="width:${Math.min(100, G.level/g.target*100)}%;background:${colorOf(g)}"></i></span></div>
+      <div class="end"><button class="plain" data-go="galaxy:${esc(g.id)}">Open</button>${G.locked ? "" : `<button class="${on ? "fill" : "plain"}" data-go="focus:${esc(g.id)}" aria-pressed="${on}">${on ? "Focus ✓" : "Focus here"}</button>`}</div></li>`; };
+  return `<div class="box-head"><h3><span class="e">🧭</span>Your plan</h3><span class="sub">${esc(ON())} reads your sky and lines up what to do. Each step goes away once it's done.</span></div>
+    <div class="plan-cols">
+      <section aria-labelledby="plan-now"><h4 id="plan-now" class="kick">▶ Now</h4><ol class="tasks">${P.top.map((x, i) => step(x, i, true)).join("")}</ol></section>
+      <section aria-labelledby="plan-next"><h4 id="plan-next" class="kick">⏭ Coming up</h4>${P.next.length ? `<ol class="tasks">${P.next.map((x, i) => step(x, i, false)).join("")}</ol>` : `<p class="sub" style="margin:0">Nothing on the calendar yet. Add due dates to your quests and I'll keep track of them.</p>`}</section>
+    </div>
+    ${S.galaxies.length ? `<section aria-labelledby="plan-path"><h4 id="plan-path" class="kick">🗺️ Your way through the sky</h4>
+      <p class="sub" style="margin:.2rem 0 .5rem">Galaxies in the order you meet them. Pick one to focus on and ${esc(ON())} walks you through its stars.</p>
+      <ol class="psteps">${P.path.map(pathRow).join("")}<li class="pstep s-goal"><span class="pic" aria-hidden="true">${sprite("nova")}</span><div class="txt"><b>🎯 ${esc(S.goal.title || "Your goal")}</b><span class="sub num">${r.goalPct.toFixed(0)}% of the way · ${r.done} of ${S.galaxies.length} galaxies at their target</span></div></li></ol></section>` : ""}`;
+}
+// A step's button, tapped
+function guideGo(go){
+  const [k, x, y] = go.split(":");
+  if (k === "goal") goalSheet();
+  else if (k === "new-galaxy") galaxyEdit(null);
+  else if (k === "galaxy") openGalaxy(x);
+  else if (k === "edit"){ const g = gById(x); if (g) galaxyEdit(g); }
+  else if (k === "feeds"){ const c = S.courses.find(c => c.id === x); if (c){ activeCourse = c.id; feedsSheet(c); } }
+  else if (k === "quest"){ const c = S.courses.find(c => c.id === x), q = c && c.quests.find(q => q.id === y); if (q){ activeCourse = c.id; questSheet(q, false); } }
+  else if (k === "study" && gById(x)) studySheet({id:newId(), title:"", date:todayISO(), kind:"study", hours:1, galaxy:x, outcome:y || null, note:""}, true);
+  else if (k === "focus" && gById(x)){ S.orbit.focus = x; persist(); render(); toast(`🧭 ${ON()} will walk you through ${gById(x).name}`); }
+}
+
 let orbTalkI = 0, orbFaceT = null;
 function orbMood(face, pose="idle", ms=0, anim=""){
   const el = $("#orb-bot"); if (!el) return;
@@ -2190,20 +2350,20 @@ function orbMood(face, pose="idle", ms=0, anim=""){
 }
 function orbSay(html, btn){
   const el = $("#orb-say"); if (!el) return;
-  el.innerHTML = `<div>${html}</div>${btn ? `<button class="gold" data-orb="${btn[0]}">${esc(btn[1])}</button>` : ""}`;
+  el.innerHTML = `<div>${html}</div>${btn ? goBtn(btn) : ""}`;
 }
 function orbCard(r){
   const tip = orbTips(r)[0];
   return `<section class="orb-stage mini" aria-label="${esc(ON())}, your star bot">
     <div class="stars"></div>
     <div id="orb-bot" class="orb-bot" role="img" aria-label="${esc(ON())}, a pixel-art space robot">${orbSVG({face:tip.face, pose:"wave", gear:S.orbit.wear})}</div>
-    <div class="orb-side"><div class="orb-bubble" id="orb-say"><div>${tip.html}</div>${tip.btn ? `<button class="gold" data-orb="${tip.btn[0]}">${esc(tip.btn[1])}</button>` : ""}</div>
-      <div class="orb-acts"><button data-orb="talk">Talk</button><button data-orb="open">Visit ${esc(ON())}</button></div></div>
+    <div class="orb-side"><div class="orb-bubble" id="orb-say"><div>${tip.html}</div>${tip.btn ? goBtn(tip.btn) : ""}</div>
+      <div class="orb-acts"><button data-orb="talk">What else?</button><button data-orb="open">🧭 My plan</button></div></div>
   </section>`;
 }
 
 // ---- The Orbit tab ----
-let orbTab = "feed", orbType = "fact", orbImg = null, sess = null, lastAsked = null;
+let orbTab = "guide", orbType = "fact", orbImg = null, sess = null, lastAsked = null;
 function orbStatsHTML(){
   const o = S.orbit, lv = orbLevel(o.xp), lo = ORB_LEVELS[lv-1], hi = ORB_LEVELS[lv] ?? lo, fuel = orbFuel(), tut = tutorToday();
   const segs = (pct, cls) => `<div class="orb-segs ${cls}">${Array.from({length:10}, (_,i) => `<i class="${i < Math.round(pct/10) ? "on" : ""}"></i>`).join("")}</div>`;
@@ -2216,17 +2376,17 @@ function orbStatsHTML(){
 function orbRestat(){ const el = $("#orb-stats"); if (el) el.innerHTML = orbStatsHTML(); }
 function orbitView(r){
   const tip = orbTips(r)[0], done = S.orbit.daily.last === todayISO();
-  const tabs = [["feed","Feed", SNACK.fact.spr],["quiz","Quiz", ORB_ICON.quiz],["pantry","Pantry", SNACK.list.spr],["gear","Gear", ORB_ICON.gear]];
+  const tabs = [["guide","Plan", ORB_ICON.guide],["feed","Feed", SNACK.fact.spr],["quiz","Quiz", ORB_ICON.quiz],["pantry","Pantry", SNACK.list.spr],["gear","Gear", ORB_ICON.gear]];
   return `<section class="orb-stage" aria-label="${esc(ON())}, your star bot">
       <div class="stars"></div>
       <div class="orb-botbox"><div id="orb-bot" class="orb-bot" role="img" aria-label="${esc(ON())}, a pixel-art space robot with a screen face and a star on her antenna">${orbSVG({face:tip.face, pose:"wave", gear:S.orbit.wear})}</div>
-        <div class="orb-bubble" id="orb-say"><div>${tip.html}</div>${tip.btn && tip.btn[0] !== "feed" ? `<button class="gold" data-orb="${tip.btn[0]}">${esc(tip.btn[1])}</button>` : ""}</div></div>
+        <div class="orb-bubble" id="orb-say"><div>${tip.html}</div>${tip.btn && !(tip.btn[0] === "feed" && orbTab === "feed") ? goBtn(tip.btn) : ""}</div></div>
       <div class="orb-side"><div id="orb-stats" style="display:flex;flex-direction:column;gap:.7rem">${orbStatsHTML()}</div>
-        <div class="orb-acts"><button class="gold" data-orb="daily">${done ? "Daily quiz ✓" : "Daily quiz"}</button><button data-orb="talk">Talk</button></div></div>
+        <div class="orb-acts"><button class="gold" data-orb="daily">${done ? "Daily quiz ✓" : "Daily quiz"}</button><button data-orb="talk">What else?</button></div></div>
       <div class="orb-crumbs" id="orb-crumbs"></div>
     </section>
-    <div class="orb-tabs" role="tablist">${tabs.map(([k,n,spr]) => `<button class="tab" role="tab" data-orbtab="${k}" aria-selected="${k===orbTab}" aria-pressed="${k===orbTab}">${gridSVG(spr)}${n}</button>`).join("")}</div>
-    <section class="box orb-panel" id="orb-panel">${!S.galaxies.length ? `<div class="empty"><h3>🌌 ${esc(ON())} needs a galaxy first</h3><p style="margin:0">Snacks are filed under the galaxies in your sky. Add one for a skill you're learning, then come back and feed ${esc(ON())}.</p><button class="teal" data-act="new-galaxy">＋ Add a galaxy</button></div>`
+    <div class="orb-tabs" role="tablist">${tabs.map(([k,n,spr]) => `<button class="tab" role="tab" data-orbtab="${k}" aria-selected="${k===orbTab}" aria-controls="orb-panel">${gridSVG(spr)}${n}</button>`).join("")}</div>
+    <section class="box orb-panel" id="orb-panel" role="tabpanel">${orbTab === "guide" ? guideHTML(r) : !S.galaxies.length ? `<div class="empty"><h3>🌌 ${esc(ON())} needs a galaxy first</h3><p style="margin:0">Snacks are filed under the galaxies in your sky. Add one for a skill you're learning, then come back and feed ${esc(ON())}.</p><button class="teal" data-act="new-galaxy">＋ Add a galaxy</button></div>`
       : orbTab === "feed" ? feedHTML() : orbTab === "pantry" ? pantryHTML() : orbTab === "gear" ? gearHTML() : `<div class="box-head"><h3 id="orb-qtitle">Quiz</h3></div><div id="orb-quiz" class="orb-quiz"></div>`}</section>`;
 }
 
@@ -2509,12 +2669,14 @@ function orbitMount(daily){
 }
 function orbGo(tabName, daily){ view = "orbit"; orbTab = tabName; if (daily) sess = null; render(daily); scrollTo({top:0}); }
 document.addEventListener("click", e => {
+  const go = e.target.closest && e.target.closest("[data-go]"); if (go && !go.closest(".sheet-card")) return guideGo(go.dataset.go);
   const b = e.target.closest && e.target.closest("[data-orb],[data-orbtab],[data-otype]"); if (!b) return;
   if (b.dataset.otype){ orbType = b.dataset.otype; orbImg = null; const gal = $("#o-gal")?.value; $("#orb-panel").innerHTML = feedHTML(); feedMount(); if (gal) $("#o-gal").value = gal; return; }
   if (b.dataset.orbtab){ if (b.dataset.orbtab !== "quiz") sess = sess && sess.mode === "daily" ? sess : null; orbTab = b.dataset.orbtab; render(); return; }
   const a = b.dataset.orb;
   if (a === "talk"){ const tips = orbTips(compute()); const tip = tips[++orbTalkI % tips.length]; orbSay(tip.html, tip.btn); orbMood(tip.face, "wave", 2000, "hop"); }
-  else if (a === "open") orbGo(S.snacks.length ? "quiz" : "feed");
+  else if (a === "open") orbGo("guide");
+  else if (a === "quiz") orbGo("quiz");
   else if (a === "daily") orbGo("quiz", true);
   else if (a === "feed") orbGo("feed");
   else if (a === "name") orbNameSheet();

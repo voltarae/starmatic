@@ -70,7 +70,7 @@ QUESTS:
 test("opens on the example sky with nothing broken", async ({ page }) => {
   const errs = errorsOf(page);
   await page.goto("./");
-  await expect(page.locator(".views .tab")).toHaveText(["🌌 Sky", "🤖 Orbit", "📚 Classes", "📖 Study log", "🧭 Guide", "💾 Save"]);
+  await expect(page.locator(".views .tab")).toHaveText(["🌌Sky", "🤖Orbit", "📚Classes", "📖Study", "🛠️Build", "💾Save"]);
   const s = await sky(page);
   expect(s.example).toBe(true);
   expect(s.galaxies.length).toBeGreaterThan(2);
@@ -98,8 +98,8 @@ test("the sky is still there after a reload", async ({ page }) => {
   expect(before.classes[0].quests[0].score).toBe(40);
 });
 
-// ---- Guide: AI answers and worksheets ----
-test("Guide shows the AI prompt and a worksheet to fill in", async ({ page }) => {
+// ---- Build (the page once called Guide): AI answers and worksheets ----
+test("Build shows the AI prompt and a worksheet to fill in", async ({ page }) => {
   await page.goto("./");
   await tab(page, "guide");
   await expect(page.locator("#gd-prompt")).toContainText("MY GOAL:");
@@ -514,8 +514,11 @@ async function answer(page, right = true){
 test("Orbit: snacks are fed from notes, filed under a galaxy, and kept in the sky", async ({ page }) => {
   const errs = errorsOf(page);
   await plant(page, MINE);
+  await expect(page.locator(".orb-stage.mini")).toContainText("work on the star Light a face");
+  await page.locator(".orb-stage.mini [data-orb=talk]").click();
   await expect(page.locator(".orb-stage.mini")).toContainText("Feed me a snack");
   await tab(page, "orbit");
+  await page.locator("[data-orbtab=feed]").click();
   // a term
   await page.locator("[data-otype=term]").click();
   await page.locator("#o-gal").selectOption({ label: "💡 Lighting" });
@@ -622,4 +625,95 @@ test("Orbit: name your star bot, and the name stays with the sky", async ({ page
   await expect(page.locator('.views [data-view="orbit"]')).toContainText("Orbit");
   await expect(page.locator(".orb-stage")).toContainText("Orbit Tutor XP today");
   expect(errs).toEqual([]);
+});
+
+// ---- Made for touch: a menu bar at the top, and pages instead of pop-ups ----
+test("forms open as their own page, with their buttons in a bar at the top, and Back returns", async ({ page }) => {
+  const errs = errorsOf(page);
+  await plant(page, MINE);
+  // every section is one tap away, in a bar big enough for fingers that stays put while you scroll
+  for (const b of await page.locator(".views .tab").all()){ const box = await b.boundingBox(); expect(box.height).toBeGreaterThanOrEqual(44); expect(box.width).toBeGreaterThanOrEqual(44); }
+  await expect(page.locator('.views [aria-current="page"]')).toHaveAttribute("data-view", "sky");
+  await page.evaluate(() => scrollTo(0, 1500));
+  expect((await page.locator(".top").boundingBox()).y).toBeLessThan(1);
+  // a galaxy opens as a page: the game steps aside, the page's heading takes focus, its buttons sit at the top
+  await page.locator(".gal").first().click();
+  await expect(page.locator(".top")).toBeHidden();
+  await expect(page.locator(".sheet")).toHaveCount(0);                   // no pop-up layer over the game
+  await expect(page.locator("#sheet-h")).toBeFocused();
+  await expect(page.locator(".sheet-bar")).toContainText("Back");
+  await expect(page.locator(".sheet-bar #gs-log")).toBeVisible();
+  // editing: Save is up top, Delete stays at the bottom away from it, and a mistake is said right under the buttons
+  await page.locator(".sheet-bar #gs-edit").click();
+  await expect(page.locator(".sheet-bar #g-save")).toBeVisible();
+  await expect(page.locator(".sheet-bar #g-del")).toHaveCount(0);
+  await expect(page.locator(".sheet-foot #g-del")).toBeVisible();
+  await page.locator("#g-name").fill("");
+  await page.locator("#g-save").click();
+  await expect(page.locator(".sheet-bar")).toContainText("Give the galaxy a name.");
+  await page.locator("#g-name").fill("Lighting & Grip");
+  await page.locator("#g-save").click();
+  await expect(page.locator(".top")).toBeVisible();
+  expect((await sky(page)).galaxies[0].name).toBe("Lighting & Grip");
+  // Back (or Escape on a keyboard) returns to the game, where you were
+  await page.locator(".gal").first().click();
+  await page.locator(".sheet-bar .back").click();
+  await expect(page.locator(".gal").first()).toBeFocused();
+  await page.locator(".gal").first().click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#sheet")).toBeHidden();
+  expect(errs).toEqual([]);
+});
+
+// ---- Orbit the guide ----
+test("Orbit guides you: what to do now, what's coming up, and the way through your sky", async ({ page }) => {
+  const errs = errorsOf(page);
+  const day = n => { const d = new Date(Date.now() + n * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const s = JSON.parse(JSON.stringify(MINE));
+  s.courses[0].quests[0].due = day(-2); s.courses[0].quests[1].due = day(20);
+  s.galaxies.push({ id: "g-cam", name: "Camera", emoji: "🎥", color: "Blue", target: 40, after: null, outcomes: [] });
+  await plant(page, s);
+  await tab(page, "orbit");
+  await expect(page.locator('[data-orbtab="guide"]')).toHaveAttribute("aria-selected", "true");     // the plan comes first
+  const now = page.locator("#plan-now + .tasks"), next = page.locator("#plan-next + .tasks");
+  await expect(now).toContainText("Light one face five ways slipped past its date");
+  await expect(now).toContainText("In 💡 Lighting, work on the star Light a face");
+  await expect(next).toContainText("Read the handbook is due");
+  await expect(next).toContainText("Then the star Do power math");
+  await expect(next).toContainText("Grip opens when Lighting reaches level 8");
+  await expect(next).toContainText("your next galaxy is 🎥 Camera");
+  await expect(page.locator(".psteps .pstep")).toHaveText([/Lighting.*Working on it now/s, /Camera/, /Grip.*Opens when Lighting reaches level 8/s, /Gaffer/]);
+  // a step's button does the step: here, logging study on that very star
+  await now.locator('[data-go^="study:"]').click();
+  await expect(page.locator("#s-gal")).toHaveValue("g-light");
+  await expect(page.locator("#s-star")).toHaveValue("o-1");
+  await page.locator("#s-title").fill("Lit my roommate five ways");
+  await page.locator("#s-save").click();
+  // once the star is lit, Orbit moves on to the next one
+  await page.evaluate(() => { S.galaxies[0].outcomes[0].mastered = true; commit(); });
+  await expect(now).toContainText("work on the star Do power math");
+  // pick another galaxy to focus on: the walk-through follows, and it's kept with the sky
+  await page.locator('.pstep [data-go="focus:g-cam"]').click();
+  await expect(now).toContainText("🎥 Camera has no stars yet");
+  expect(await page.evaluate(() => S.orbit.focus)).toBe("g-cam");
+  await page.reload();
+  expect(await page.evaluate(() => S.orbit.focus)).toBe("g-cam");
+  // the late quest's button opens the quest itself
+  await tab(page, "orbit");
+  await now.locator('[data-go="quest:c-1:q-1"]').click();
+  await expect(page.locator("#f-title")).toHaveValue("Light one face five ways");
+  expect(errs).toEqual([]);
+});
+
+test("Orbit's plan starts at the beginning for a new sky", async ({ page }) => {
+  await page.goto("./");
+  await page.locator('[data-act="own"]').click();
+  await page.locator(".sheet-bar .back").click();                       // "Later": no goal yet
+  await tab(page, "orbit");
+  await expect(page.locator("#plan-now + .tasks")).toContainText("tell me your goal");
+  await expect(page.locator("#plan-now + .tasks")).toContainText("Add a galaxy");
+  await page.locator('#plan-now + .tasks [data-go="goal"]').click();
+  await page.locator("#goal-title").fill("Colorist");
+  await page.locator("#goal-save").click();
+  await expect(page.locator("#plan-now + .tasks")).not.toContainText("tell me your goal");
 });
