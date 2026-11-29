@@ -22,6 +22,11 @@ It lives at voltarae.github.io/goal-galaxy. Volta works from an iPad; explain th
   as `X-Starmatic-Token`. Saves carry `base` (the version this copy started from); a `409` means another device
   saved first, and the player chooses. Nothing may be sent to voltarae.com before a player connects.
   Google Drive was removed: Volta doesn't want players' skies in Google.
+- No pop-ups: forms and details open as their own page through `openSheet()`. Write a page with its buttons in a
+  last `.actions` row; they move into the bar at the top (Cancel/Close become Back, an `id` ending `-del` stays
+  at the bottom). Buttons and fields are at least 44px tall. Volta plays on an iPad and a phone.
+- Orbit is a guide first: `guidePlan()` reads the sky and lists Now / Coming up / the way through the sky. Steps
+  are worked out fresh each time, never stored; only the focus galaxy is kept (`S.orbit.focus`).
 - Orbit can be renamed (`S.orbit.name`, `ON()` in the code). The category "Orbit Tutor XP" keeps its name.
 
 ## Changing it
