@@ -16,7 +16,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Starmatic">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230b2725'/%3E%3Crect x='7' y='2' width='2' height='12' fill='%239eddd8'/%3E%3Crect x='2' y='7' width='12' height='2' fill='%239eddd8'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23fff'/%3E%3C/svg%3E">
-<!-- Starmatic by Volta Rae (voltarae.com). Free and open source under the MIT License.
+<!-- Starmatic by Volta Rae (voltarae.com). Copyright (C) 2026 Volta Rae.
+     Free and open source under the GNU Affero General Public License v3 or later (see LICENSE and NOTICE.md).
+     The names Starmatic and Starla and the logo are Volta Rae's: a changed version needs its own names.
      One self-contained page: everything runs in the visitor's browser. Your sky is kept in this
      browser (localStorage) and can be saved to / opened from a .json file. Nothing is sent anywhere
      unless you connect a Starmatic account (voltarae.com), and nothing loads from other sites except
@@ -281,7 +283,7 @@ details summary{cursor:pointer;font-weight:700}
 .empty{border:2px dashed var(--ink);padding:1.2rem;display:flex;flex-direction:column;gap:.7rem;align-items:flex-start}
 .empty h3{font-size:2.2rem}
 
-/* ---- Orbit, the star bot: a pet who reminds you what's next and quizzes you on your snacks ---- */
+/* ---- Starla, the star bot: a pet who reminds you what's next and quizzes you on your snacks ---- */
 .orb-stage{position:relative;background:var(--night);color:#fff;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--teal);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;padding:1rem}
 .orb-stage.mini{grid-template-columns:120px minmax(0,1fr);align-items:center}
 @media (max-width:640px){.orb-stage{grid-template-columns:minmax(0,1fr)}.orb-stage.mini{grid-template-columns:90px minmax(0,1fr)}}
@@ -375,7 +377,7 @@ button.gold{background:#f6c35a;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .orb-item b{font-family:var(--head);font-weight:400;font-size:1.25rem;letter-spacing:.03em}
 .orb-item small{color:var(--gray)}
 .orb-item button{font-size:.85rem;padding:.25rem .6rem}
-/* Orbit's plan: steps for now, what's coming up, and the way through the sky */
+/* Starla's plan: steps for now, what's coming up, and the way through the sky */
 .plan-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem}
 @media (max-width:760px){.plan-cols{grid-template-columns:minmax(0,1fr)}}
 .plan-cols h4,.orb-panel h4{font-weight:700;margin:0 0 .4rem}
@@ -420,7 +422,7 @@ button.gold{background:#f6c35a;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
     <div id="game" style="display:flex;flex-direction:column;gap:1.8rem"></div>
   </main>
 
-  <footer class="foot"><span>Your sky stays in this browser. Save a file to keep a copy or move to another device.</span><span>Free &amp; open source · &copy; 2026 <a href="https://voltarae.com/">Volta Rae</a></span></footer>
+  <footer class="foot"><span>Your sky stays in this browser. Save a file to keep a copy or move to another device.</span><span>Free &amp; <a href="https://github.com/voltarae/starmatic">open source (AGPL)</a> · <a href="https://voltarae.com/starmatic/support/">Support Starmatic</a> · &copy; 2026 <a href="https://voltarae.com/">Volta Rae</a></span></footer>
 </div>
 <div id="sheet" hidden></div>
 <div id="toast" class="toast" hidden role="status"></div>
@@ -447,7 +449,7 @@ const lifeIndex = (lv, atTop) => atTop ? 5 : lv<=1 ? 0 : lv===2 ? 1 : lv<=4 ? 2 
 // Each sprite is a grid of letters (one letter = one pixel colour), drawn as crisp SVG squares:
 // no image files to load.
 const PAL = {k:"#0d0d0d", w:"#ffffff", c:"#f6efd9", l:"#9eddd8", t:"#139a93", d:"#0b5d59", b:"#6fb6ff", v:"#7a568c", m:"#e06a9a", o:"#ef8a4c", r:"#c2562d", y:"#f6c35a", n:"#8a2a22", R:"#ff5b4f", P:"#ff9e8a", B:"#3d74e0", G:"#5fd18a", Y:"#fff3a8", M:"#ff7fc0", V:"#a77bd8",
-  K:"#071a19", e:"#7fe8df", S:"#9fb4b1", s:"#5e7472", L:"#cfeff0", T:"#4fc4bc", D:"#073c39"};   // the last row is for Orbit
+  K:"#071a19", e:"#7fe8df", S:"#9fb4b1", s:"#5e7472", L:"#cfeff0", T:"#4fc4bc", D:"#073c39"};   // the last row is for Starla
 const SPR = {
   dust: ["........................", "..l..............M......", "...l................y...", "b.lwl....VVVVVtVVV.ywy..", "...l...VV........VVVy...", ".....tVl..........wVV...", "....tV...lllllltMt..VV..", "....Mt.tllt.....MtM..VVt", "....M..ll...cc....Mt.tV.", "...MMt.lt.Yccctc..tM..M.", "w.tMt.tl..Yyy..tc..M..tV", "V.tM..llb.yYYy.tc..tM..V", "VtlM..tc..yYwy..ll.tM..V", "V...Mt.ct..yyY..lt.tM...", ".V..Mt.tcccccY.tl.tMMt..", "tV...Mt...cc...ll..Mt...", ".Vt.tMMM......llt..M....", "..Vwt..Mtllblllt..V.....", "...Vtt...........V......", "...bVVV.......bVV...M...", "..bwb.VVVtVttVtt...MwM..", "...b................M...", ".............b..........", ".............l.........."],
   nebula: ["........................", "........................", ".....................l..", "....................lwl.", ".............Bvv.B...l..", "....B.B......vBVv.......", "...BVVVv....vvVmmVvB....", "..vmmMMmv.B.vVVmmVVVv...", "..vmMlMMVVVVmmmMmlmv.B..", "..vmmllMmVVVMmMllwlv....", "...mmMMMmmmmYmmmmlVVv...", "...VVmMMmmMYwYmmmmmmVvB.", "...BvmmmmmMMYMMmMMmMVvv.", "....vVmmMmmMMMmMMlMmVVB.", "...BvmmMmMMMMlMMMlMlmVvB", "....BvVVMwMmMMMwMmMMVVV.", "...v.vVmVMmMMMMmmMmVvVv.", ".....vvVVVVMmmmmmmVv....", ".....BvvvvvVmVmmvVvB....", "............BVVVvv....l.", "..l..........vvv.....lwl", ".lwl........B.........l.", "..l.....................", "........................"],
@@ -813,7 +815,7 @@ const KINDS = {
   study:    {e:"📖", name:"Self-study",        rate:20, hint:"Tutorials, books, practice: 20 XP an hour"},
   workshop: {e:"🛠️", name:"Workshop",          rate:30, hint:"A workshop, seminar or hands-on session: 30 XP an hour"},
   cert:     {e:"📜", name:"Certificate earned", rate:20, flat:250, hint:"250 XP, plus 20 XP for each hour it took"},
-  tutor:    {e:"🤖", name:"Orbit Tutor", rate:0, auto:true, hint:"Earned by right answers in Orbit's quizzes"},   // xp is kept on the entry
+  tutor:    {e:"🤖", name:"Starla Tutor", rate:0, auto:true, hint:"Earned by right answers in Starla's quizzes"},   // xp is kept on the entry
 };
 const COLORS = [["Teal","#139a93"],["Blue","#6fb6ff"],["Pink","#ff7fc0"],["Violet","#a77bd8"],["Orange","#ef8a4c"],["Green","#5fd18a"]];
 const STAGE_NAME = {dust:"Stardust", nebula:"Nebula", proto:"Protostar", shine:"Star", giant:"Giant", nova:"Supernova"};
@@ -990,7 +992,7 @@ function exampleSky(){
 
 // ---------------- Drawing: the top tabs ----------------
 function render(daily){
-  // "guide" is the Build page (build a sky with AI or a worksheet); it was called Guide before Orbit became your guide
+  // "guide" is the Build page (build a sky with AI or a worksheet); it was called Guide before Starla became your guide
   const tabs = [["sky","🌌","Sky"],["orbit","🤖",esc(ON())],["classes","📚","Classes"],["study","📖","Study"],["guide","🛠️","Build"],["file","💾","Save"]];
   $("#views").innerHTML = tabs.map(([k,i,n]) => `<button class="tab" data-view="${k}"${k===view ? ` aria-current="page"` : ""}><span class="ic" aria-hidden="true">${i}</span><span class="lb">${n}</span></button>`).join("");
   $("#note").innerHTML = S.example ? `<div class="note"><span>👋 This is an example sky: tap around and try it. Nothing is kept until you start your own.</span><button class="fill" data-act="own">Start my sky</button></div>` : (acctNote() || backupNote());
@@ -1485,10 +1487,10 @@ function studyView(r){
       <div class="tile"><span class="emo">✨</span><span class="v num">${S.study.reduce((n,e) => n + xpOf(e), 0).toLocaleString()}</span><span class="k">XP from study</span></div>
     </div>
     <div class="quests log">${list.length ? list.map(e => { const g = gById(e.galaxy), [, o] = outcomeById(e.outcome);
-      const auto = (KINDS[e.kind]||KINDS.study).auto, tag = auto ? "div" : "button";      // Orbit Tutor lines are kept by Orbit, not edited by hand
+      const auto = (KINDS[e.kind]||KINDS.study).auto, tag = auto ? "div" : "button";      // Starla Tutor lines are kept by Starla, not edited by hand
       return `<${tag} class="q" ${auto ? `data-kind="tutor"` : `data-study="${esc(e.id)}"`}><span class="k" aria-hidden="true">${(KINDS[e.kind]||KINDS.study).e}</span>
         <span style="min-width:0"><span class="t">${esc(e.title)}</span><span class="d"><span>${fmtDate(e.date)}</span><span>${g ? esc(g.emoji)+" "+esc(g.name) : "⚠️ No galaxy"}</span>${o ? `<span>⭐ ${esc(o.text)}</span>` : ""}</span></span>
-        <span class="r"><b class="num">+${xpOf(e)} XP</b>${auto ? "Orbit" : fmtN(e.hours) + " hr"}</span></${tag}>`; }).join("")
+        <span class="r"><b class="num">+${xpOf(e)} XP</b>${auto ? "Starla" : fmtN(e.hours) + " hr"}</span></${tag}>`; }).join("")
       : `<p class="sub">Nothing logged yet. Every hour of study counts.</p>`}</div>
   </section>`;
 }
@@ -1718,7 +1720,7 @@ function mergeSky(inc){
 function mergeCount(inc){ const keep = S; S = JSON.parse(JSON.stringify(S)); try { return mergeSky(inc); } finally { S = keep; } }
 function tally(n){
   const w = (k, one, many) => n[k] ? `${n[k]} ${n[k] === 1 ? one : many}` : "";
-  return [w("galaxies","galaxy","galaxies"), w("stars","star","stars"), w("classes","class","classes"), w("quests","quest","quests"), w("dates","due date","due dates"), w("study","study log entry","study log entries"), w("snacks","snack for Orbit","snacks for Orbit")].filter(Boolean).join(", ");
+  return [w("galaxies","galaxy","galaxies"), w("stars","star","stars"), w("classes","class","classes"), w("quests","quest","quests"), w("dates","due date","due dates"), w("study","study log entry","study log entries"), w("snacks","snack for Starla","snacks for Starla")].filter(Boolean).join(", ");
 }
 function addClasses(add){
   ensureOwn(() => {
@@ -2076,10 +2078,10 @@ function fileSheet(){
   });
 }
 
-// ---------------- Orbit, the star bot ----------------
+// ---------------- Starla, the star bot ----------------
 // A pet who lives in the sky. She reads what's due from your classes and study log and tells you the
 // one thing worth doing next. You feed her "snacks": short notes of what you learned, each filed under
-// a galaxy. She remembers them and quizzes you; every right answer is Orbit Tutor XP for that galaxy
+// a galaxy. She remembers them and quizzes you; every right answer is Starla Tutor XP for that galaxy
 // (its own kind in the study log, up to TUTOR_CAP a day). Her own level, fuel and gear are just for fun.
 // Everything she knows lives in the sky (S.snacks, S.orbit), so it's in backups and your Starmatic account too.
 const TUTOR_CAP = 50, TUTOR_RIGHT = 5, TUTOR_DAILY = 10, FUEL_DRAIN = 15, DAILY_N = 5;
@@ -2091,14 +2093,14 @@ const ORB_GEAR = [
   {id:"turbo", lv:4, name:"Turbo flame", say:"Blue flame! I'm twice as fast now."},
   {id:"star", lv:5, name:"Golden star", say:"A golden star! I feel like a supernova."},
 ];
-// Your star bot is Orbit until you give her another name (up to 24 letters).
+// Your star bot is Starla until you give her another name (up to 24 letters).
 const orbName = n => String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 24);
-const ON = () => (S && S.orbit && S.orbit.name) || "Orbit";
+const ON = () => (S && S.orbit && S.orbit.name) || "Starla";
 function orbNameSheet(){
   if (S.example) return toast("Start your own sky first, then you can name your star bot.");
   openSheet(`<p class="kick">Your star bot</p><h3>Name your star bot</h3>
-    <label>Name<input id="on-name" maxlength="24" value="${esc(S.orbit.name || "")}" placeholder="Orbit"></label>
-    <p class="sub" style="margin:0">Leave it empty to call her Orbit.</p>
+    <label>Name<input id="on-name" maxlength="24" value="${esc(S.orbit.name || "")}" placeholder="Starla"></label>
+    <p class="sub" style="margin:0">Leave it empty to call her Starla.</p>
     <div class="actions"><button class="plain" data-close="1">Cancel</button><button class="fill" id="on-save">Save</button></div>`, card => {
     const save = () => { const n = orbName(card.querySelector("#on-name").value); if (n) S.orbit.name = n; else delete S.orbit.name; commit(); closeSheet(); render(); toast(`🤖 Say hi to ${ON()}!`); };
     card.querySelector("#on-save").onclick = save;
@@ -2129,13 +2131,13 @@ function snackFrom(x){
 const daysBetween = (a, b) => Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00")) / DAY);
 function orbFuel(){ const o = S.orbit; return Math.max(0, o.fuel - Math.max(0, daysBetween(o.at, todayISO())) * FUEL_DRAIN); }
 function tutorToday(){ const t = todayISO(); return S.study.filter(e => e.kind === "tutor" && e.date === t).reduce((n,e) => n + (+e.xp||0), 0); }
-// Orbit Tutor XP goes into the study log: one line a day for each galaxy you were quizzed on.
+// Starla Tutor XP goes into the study log: one line a day for each galaxy you were quizzed on.
 function tutorAdd(gid, xp){
   if (!gById(gid)) return 0;
   const add = Math.max(0, Math.min(xp, TUTOR_CAP - tutorToday())); if (!add) return 0;
   const t = todayISO();
   let e = S.study.find(x => x.kind === "tutor" && x.date === t && x.galaxy === gid);
-  if (!e){ e = {id:newId(), title:"Orbit Tutor quizzes", date:t, kind:"tutor", hours:0, xp:0, galaxy:gid, outcome:null, note:""}; S.study.push(e); }
+  if (!e){ e = {id:newId(), title:"Starla Tutor quizzes", date:t, kind:"tutor", hours:0, xp:0, galaxy:gid, outcome:null, note:""}; S.study.push(e); }
   e.xp += add; return add;
 }
 function orbGain(xp, fuel){
@@ -2156,7 +2158,7 @@ function cheer(){
   else if (ups.length) banner(ups[0], ups.slice(1).join(" · "));
 }
 
-// ---- Orbit, drawn pixel by pixel (same palette and crisp squares as the other sprites) ----
+// ---- Starla, drawn pixel by pixel (same palette and crisp squares as the other sprites) ----
 function orbGrid({face="happy", pose="idle", gear=[]} = {}){
   const W = 36, H = 38, g = [...Array(H)].map(() => Array(W).fill("."));
   const put = (x,y,c) => { if (x>=0 && y>=0 && x<W && y<H) g[y][x] = c; };
@@ -2238,8 +2240,8 @@ const ORB_ICON = {
 const memStars = n => `<span class="orb-mem" aria-label="${n} of 3 memory stars">${[0,1,2].map(i => gridSVG(i < n ? ORB_ICON.on : ORB_ICON.off)).join("")}</span>`;
 const fmtLong = d => { const [y,m,dd] = d.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); };
 
-// ---- Orbit the guide: what to do now, what's coming up, and the way through your sky ----
-// Orbit reads the whole sky (goal, galaxies, stars, classes, study and snacks) and lines up the next steps.
+// ---- Starla the guide: what to do now, what's coming up, and the way through your sky ----
+// Starla reads the whole sky (goal, galaxies, stars, classes, study and snacks) and lines up the next steps.
 // Nothing here is stored: a step disappears by itself once it's done (the quest is turned in, the star is lit).
 // The one thing she keeps is the galaxy you chose to focus on (S.orbit.focus).
 const PLAN_NOW = 5, PLAN_NEXT = 5;
@@ -2301,9 +2303,9 @@ function guidePlan(r){
   if (mine && !top.includes(mine)) top[PLAN_NOW - 1] = mine;
   return {now, top, next: next.slice(0, PLAN_NEXT), path, focus};
 }
-// What Orbit says: the most useful step first. Talk goes through the rest.
+// What Starla says: the most useful step first. Talk goes through the rest.
 function orbTips(r){ return guidePlan(r).now.map(x => ({face:x.face || "happy", html:x.html, btn:x.go})); }
-// A step's button. The quiz and feeding buttons are Orbit's own; everything else goes through guideGo().
+// A step's button. The quiz and feeding buttons are Starla's own; everything else goes through guideGo().
 function goBtn([go, label], cls = "gold"){
   return ["daily","feed","quiz"].includes(go) ? `<button class="${cls}" data-orb="${go}">${esc(label)}</button>` : `<button class="${cls}" data-go="${esc(go)}">${esc(label)}</button>`;
 }
@@ -2362,7 +2364,7 @@ function orbCard(r){
   </section>`;
 }
 
-// ---- The Orbit tab ----
+// ---- The Starla tab ----
 let orbTab = "guide", orbType = "fact", orbImg = null, sess = null, lastAsked = null;
 function orbStatsHTML(){
   const o = S.orbit, lv = orbLevel(o.xp), lo = ORB_LEVELS[lv-1], hi = ORB_LEVELS[lv] ?? lo, fuel = orbFuel(), tut = tutorToday();
@@ -2370,7 +2372,7 @@ function orbStatsHTML(){
   return `<div class="orb-name"><h3>${esc(ON())} <button class="orb-rename" data-orb="name" aria-label="Rename your star bot" title="Rename">✏️</button></h3><span class="lv">LV ${lv}</span></div>
     <div class="orb-meter"><div class="lab"><span>Star fuel</span><span class="num">${fuel}%</span></div>${segs(fuel, "fuel" + (fuel < 30 ? " low" : ""))}</div>
     <div class="orb-meter"><div class="lab"><span>Bot XP</span><span class="num">${hi > lo ? `${o.xp} / ${hi}` : `${o.xp} · max`}</span></div>${segs(hi > lo ? (o.xp-lo)/(hi-lo)*100 : 100, "xp")}</div>
-    <div class="orb-meter"><div class="lab"><span>Orbit Tutor XP today</span><span class="num" id="orb-tut">${tut} / ${TUTOR_CAP}</span></div>${segs(tut/TUTOR_CAP*100, "tutor")}</div>
+    <div class="orb-meter"><div class="lab"><span>Starla Tutor XP today</span><span class="num" id="orb-tut">${tut} / ${TUTOR_CAP}</span></div>${segs(tut/TUTOR_CAP*100, "tutor")}</div>
     <div class="orb-pills"><span class="num">Day streak ${o.daily.days}</span><span class="num">Answer streak ${o.streak}</span><span class="num">${S.snacks.length} snack${S.snacks.length === 1 ? "" : "s"}</span></div>`;
 }
 function orbRestat(){ const el = $("#orb-stats"); if (el) el.innerHTML = orbStatsHTML(); }
@@ -2392,14 +2394,14 @@ function orbitView(r){
 
 // ---- Feeding ----
 const FORM = {
-  fact:{t:"Question", tp:"What does a lower f-stop do?", b:"Answer", bp:"More light and a shallower depth of field", h:"Orbit asks the question and you pick the answer."},
-  term:{t:"Word or idea", tp:"Rack focus", b:"What it means", bp:"Shifting focus from one subject to another during a shot", h:"Tip: type “word: meaning” in the first box and Orbit splits it for you."},
-  list:{t:"What the list is about", tp:"Qualities of light", b:"Key points, one per line", bp:"Hardness\nDirection\nColor\nIntensity", h:"Paste bullets as they are; Orbit removes the dots and dashes."},
+  fact:{t:"Question", tp:"What does a lower f-stop do?", b:"Answer", bp:"More light and a shallower depth of field", h:"Starla asks the question and you pick the answer."},
+  term:{t:"Word or idea", tp:"Rack focus", b:"What it means", bp:"Shifting focus from one subject to another during a shot", h:"Tip: type “word: meaning” in the first box and Starla splits it for you."},
+  list:{t:"What the list is about", tp:"Qualities of light", b:"Key points, one per line", bp:"Hardness\nDirection\nColor\nIntensity", h:"Paste bullets as they are; Starla removes the dots and dashes."},
   steps:{t:"How to…", tp:"Set up three-point lighting", b:"Steps, one per line, in order", bp:"Place the key light\nAdd a softer fill light\nAdd a back light", h:"Numbered notes work too: “1.” and “2)” are cleaned off."},
-  picture:{t:"What it shows", tp:"A waveform monitor", b:"Notes (optional)", bp:"What to look for in it", h:"Orbit shows you the picture and asks what it is.", pic:true},
-  formula:{t:"Name", tp:"Depth of field rule of thumb", b:"Formula, then what it means on a second line", bp:"Shutter = 1 ÷ (2 × frame rate)\nThe 180° shutter rule", h:"Orbit asks you to pick the right formula for the name."},
-  person:{t:"Name", tp:"Roger Deakins", b:"Who they are and why they matter", bp:"Cinematographer of Blade Runner 2049 and 1917", h:"Orbit describes the person and you name them."},
-  date:{t:"What happened", tp:"The first color feature film", h:"Orbit asks when it happened, or has you put milestones in order.", date:true},
+  picture:{t:"What it shows", tp:"A waveform monitor", b:"Notes (optional)", bp:"What to look for in it", h:"Starla shows you the picture and asks what it is.", pic:true},
+  formula:{t:"Name", tp:"Depth of field rule of thumb", b:"Formula, then what it means on a second line", bp:"Shutter = 1 ÷ (2 × frame rate)\nThe 180° shutter rule", h:"Starla asks you to pick the right formula for the name."},
+  person:{t:"Name", tp:"Roger Deakins", b:"Who they are and why they matter", bp:"Cinematographer of Blade Runner 2049 and 1917", h:"Starla describes the person and you name them."},
+  date:{t:"What happened", tp:"The first color feature film", h:"Starla asks when it happened, or has you put milestones in order.", date:true},
 };
 function feedHTML(){
   const f = FORM[orbType];
@@ -2410,7 +2412,7 @@ function feedHTML(){
     ${f.date ? `<label>When<input id="o-date" type="date"></label>` : ""}
     ${f.pic ? `<label>Picture<input id="o-pic" type="file" accept="image/*"><img id="o-prev" class="orb-pic" alt="" hidden></label>` : ""}
     ${f.date ? "" : `<label>${f.b}<textarea id="o-body" rows="${["list","steps"].includes(orbType) ? 6 : orbType === "formula" ? 3 : 2}" placeholder="${esc(f.bp)}"></textarea></label>`}
-    <p class="sub" style="margin:0">${esc(f.h.replace(/Orbit/g, ON()))}</p>
+    <p class="sub" style="margin:0">${esc(f.h.replace(/Starla/g, ON()))}</p>
     <div id="o-err" class="err" role="alert"></div>
     <div class="actions" style="justify-content:flex-start"><button class="teal" id="o-feed">Feed ${esc(ON())}</button></div>`;
 }
@@ -2483,7 +2485,7 @@ function pantryHTML(){
   const groups = [...S.galaxies.map(g => [g, S.snacks.filter(s => s.galaxy === g.id)]), [null, S.snacks.filter(s => !gById(s.galaxy))]].filter(([g, l]) => g || l.length);
   const tut = id => S.study.filter(e => e.kind === "tutor" && e.galaxy === id).reduce((n,e) => n + (+e.xp||0), 0);
   return `<div class="box-head"><h3><span class="e">🍱</span>Pantry</h3><span class="sub">Every snack you've fed ${esc(ON())}. The stars show how well you remember each one.</span></div>
-    ${groups.map(([g, list]) => `<div style="display:flex;flex-direction:column;gap:.5rem"><p class="kick">${g ? `${esc(g.emoji)} ${esc(g.name)} · ${list.length} snack${list.length === 1 ? "" : "s"} · ${tut(g.id)} Orbit Tutor XP` : "⚠️ No galaxy"}</p>
+    ${groups.map(([g, list]) => `<div style="display:flex;flex-direction:column;gap:.5rem"><p class="kick">${g ? `${esc(g.emoji)} ${esc(g.name)} · ${list.length} snack${list.length === 1 ? "" : "s"} · ${tut(g.id)} Starla Tutor XP` : "⚠️ No galaxy"}</p>
       ${list.length ? list.map(s => `<div class="orb-snack">${gridSVG(SNACK[s.type].spr)}<div style="min-width:0"><div class="t">${esc(s.title)}</div><div class="b">${snackBody(s)}</div></div>
         <div class="end">${memStars(s.box)}<button class="plain" data-snackdel="${esc(s.id)}">Remove</button></div></div>`).join("") : `<p class="sub" style="margin:0">Nothing here yet.</p>`}</div>`).join("")}`;
 }
@@ -2598,7 +2600,7 @@ function ask(){
   } else if (s.type === "steps"){ inOrder(s, Q, head, `Tap the steps of <b>${esc(s.title)}</b> in order.`, s.items); shown = true; }
   if (!shown) selfGrade(s, Q, head, Qs[s.type] + (s.type === "picture" ? pic : ""), s.type === "person" || s.type === "picture" ? s.title : s.type === "date" ? fmtLong(s.date) : s.body);
 }
-// With too few snacks of a kind for choices, Orbit shows the answer and you say whether you knew it.
+// With too few snacks of a kind for choices, Starla shows the answer and you say whether you knew it.
 function selfGrade(s, Q, head, q, answer){
   Q.innerHTML = `${head}<div class="qq">${q}</div><div class="actions" style="justify-content:flex-start"><button class="fill" id="orb-reveal">Show answer</button></div><p class="orb-fb" aria-live="polite"></p>`;
   $("#orb-reveal").onclick = () => {
@@ -2614,7 +2616,7 @@ function result(s, ok, Q, note){
     s.box = Math.min(3, s.box + 1); o.streak++; o.best = Math.max(o.best, o.streak);
     const t = tutorAdd(s.galaxy, TUTOR_RIGHT);
     fb.className = "orb-fb good";
-    fb.textContent = `${CHEERS[Math.floor(Math.random()*CHEERS.length)].replace("__BOT__", ON())} ${t ? `+${t} Orbit Tutor XP${g ? ` for ${g.name}` : ""}.` : g ? `Today's ${TUTOR_CAP} Orbit Tutor XP are all earned.` : ""}${o.streak >= 3 ? ` Streak ×${o.streak}!` : ""}`;
+    fb.textContent = `${CHEERS[Math.floor(Math.random()*CHEERS.length)].replace("__BOT__", ON())} ${t ? `+${t} Starla Tutor XP${g ? ` for ${g.name}` : ""}.` : g ? `Today's ${TUTOR_CAP} Starla Tutor XP are all earned.` : ""}${o.streak >= 3 ? ` Streak ×${o.streak}!` : ""}`;
     orbMood(o.streak >= 3 ? "stars" : "wow", "cheer", 1800, "hop");
     orbSay(o.streak >= 3 ? `${o.streak} in a row! You're on fire.` : `Yes! That one's sticking.${s.box >= 3 ? " Fully remembered!" : ""}`);
     up = orbGain(15 + Math.min(10, (o.streak-1)*2), 8);
@@ -2644,7 +2646,7 @@ function finishDaily(){
   sess = null;
   const line = right === n ? "A perfect launch!" : right >= n-1 ? "So close to perfect!" : right >= n/2 ? "Good flight!" : "Every quiz makes it stick.";
   $("#orb-quiz").innerHTML = `<div class="orb-done" style="display:flex;flex-direction:column;gap:.6rem;align-items:flex-start"><p class="kick">Daily quiz complete</p><span class="big num">${right} / ${n}</span><p class="qq" style="margin:0">${line}</p>
-    <p style="margin:0">${bonus ? `+${bonus} Orbit Tutor XP bonus, shared by ${gals.map(id => esc(gById(id).name)).join(", ")}.` : `Today's ${TUTOR_CAP} Orbit Tutor XP are all earned.`} Day streak: <b>${o.daily.days}</b>.</p>
+    <p style="margin:0">${bonus ? `+${bonus} Starla Tutor XP bonus, shared by ${gals.map(id => esc(gById(id).name)).join(", ")}.` : `Today's ${TUTOR_CAP} Starla Tutor XP are all earned.`} Day streak: <b>${o.daily.days}</b>.</p>
     <div class="actions" style="justify-content:flex-start"><button class="fill" id="orb-more">Keep practicing</button></div></div>`;
   $("#orb-more").onclick = startFree;
   orbMood(right >= n-1 ? "stars" : "happy", "cheer", 3000, "hop");

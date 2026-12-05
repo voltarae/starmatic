@@ -70,7 +70,7 @@ QUESTS:
 test("opens on the example sky with nothing broken", async ({ page }) => {
   const errs = errorsOf(page);
   await page.goto("./");
-  await expect(page.locator(".views .tab")).toHaveText(["🌌Sky", "🤖Orbit", "📚Classes", "📖Study", "🛠️Build", "💾Save"]);
+  await expect(page.locator(".views .tab")).toHaveText(["🌌Sky", "🤖Starla", "📚Classes", "📖Study", "🛠️Build", "💾Save"]);
   const s = await sky(page);
   expect(s.example).toBe(true);
   expect(s.galaxies.length).toBeGreaterThan(2);
@@ -497,13 +497,13 @@ test("Starmatic account: Play on the account page opens that sky, connecting fir
   expect(errs).toEqual([]);
 });
 
-// ---- Orbit, the star bot ----
-// MINE with a few snacks, the kind of thing a player feeds Orbit.
+// ---- Starla, the star bot ----
+// MINE with a few snacks, the kind of thing a player feeds Starla.
 const TERMS = { "Key light": "The main light on a subject", "Fill light": "A softer light that fills the shadows", "Back light": "A light behind the subject that separates it",
   "Bounce": "Light reflected off a card or wall", "Flag": "A black card that blocks light", "Gel": "Colored film over a light" };
 const FED = { ...MINE, snacks: Object.entries(TERMS).map(([title, body], i) => ({ id: "s-" + i, type: "term", galaxy: "g-light", title, body })) };
 const tutorXp = page => page.evaluate(() => S.study.filter(e => e.kind === "tutor").reduce((n, e) => n + e.xp, 0));
-// Answers whatever Orbit is asking right now, right or wrong.
+// Answers whatever Starla is asking right now, right or wrong.
 async function answer(page, right = true){
   const q = (await page.locator("#orb-quiz .qq").textContent()).match(/What does (.+) mean\?/)[1];
   const opts = page.locator("#orb-quiz [data-oi]");
@@ -511,7 +511,7 @@ async function answer(page, right = true){
   await pick.click();
 }
 
-test("Orbit: snacks are fed from notes, filed under a galaxy, and kept in the sky", async ({ page }) => {
+test("Starla: snacks are fed from notes, filed under a galaxy, and kept in the sky", async ({ page }) => {
   const errs = errorsOf(page);
   await plant(page, MINE);
   await expect(page.locator(".orb-stage.mini")).toContainText("work on the star Light a face");
@@ -556,7 +556,7 @@ test("Orbit: snacks are fed from notes, filed under a galaxy, and kept in the sk
   expect(errs).toEqual([]);
 });
 
-test("Orbit's daily quiz gives Orbit Tutor XP to the galaxy, up to 50 a day", async ({ page }) => {
+test("Starla's daily quiz gives Starla Tutor XP to the galaxy, up to 50 a day", async ({ page }) => {
   const errs = errorsOf(page);
   await plant(page, FED);
   await expect(page.locator(".orb-stage.mini")).toContainText("daily quiz");
@@ -593,7 +593,7 @@ test("Orbit's daily quiz gives Orbit Tutor XP to the galaxy, up to 50 a day", as
   expect(errs).toEqual([]);
 });
 
-test("Orbit points out what's overdue and what's due soon", async ({ page }) => {
+test("Starla points out what's overdue and what's due soon", async ({ page }) => {
   const day = n => { const d = new Date(Date.now() + n * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const sky = JSON.parse(JSON.stringify(MINE));
   sky.courses[0].quests[0].due = day(-2); sky.courses[0].quests[1].due = day(3);
@@ -603,7 +603,18 @@ test("Orbit points out what's overdue and what's due soon", async ({ page }) => 
   await expect(page.locator(".orb-stage.mini")).toContainText("Read the handbook is due");
 });
 
-test("Orbit: name your star bot, and the name stays with the sky", async ({ page }) => {
+test("Starla is the star bot's name, and the page links to its source (AGPL) and to support", async ({ page }) => {
+  const errs = errorsOf(page);
+  await plant(page, FED);
+  await expect(page.locator('.views [data-view="orbit"]')).toContainText("Starla");
+  const src = page.locator('footer.foot a', { hasText: "open source (AGPL)" });
+  await expect(src).toHaveAttribute("href", "https://github.com/voltarae/starmatic");
+  await expect(page.locator('footer.foot a', { hasText: "Support Starmatic" })).toHaveAttribute("href", "https://voltarae.com/starmatic/support/");
+  expect(await page.content()).not.toContain(">Orbit<");
+  expect(errs).toEqual([]);
+});
+
+test("Starla: name your star bot, and the name stays with the sky", async ({ page }) => {
   const errs = errorsOf(page);
   await plant(page, FED);
   await tab(page, "orbit");
@@ -617,13 +628,13 @@ test("Orbit: name your star bot, and the name stays with the sky", async ({ page
   await expect(page.locator('.views [data-view="orbit"]')).toContainText("Nova");
   const file = await page.evaluate(() => JSON.parse(JSON.stringify({ goalGalaxy: 1, ...S })));
   expect(file.orbit.name).toBe("Nova");
-  // an empty name is Orbit again; and "Orbit Tutor XP" keeps its name either way
+  // an empty name is Starla again; and "Starla Tutor XP" keeps its name either way
   await tab(page, "orbit");
   await page.locator('[data-orb="name"]').click();
   await page.locator("#on-name").fill("");
   await page.locator("#on-save").click();
-  await expect(page.locator('.views [data-view="orbit"]')).toContainText("Orbit");
-  await expect(page.locator(".orb-stage")).toContainText("Orbit Tutor XP today");
+  await expect(page.locator('.views [data-view="orbit"]')).toContainText("Starla");
+  await expect(page.locator(".orb-stage")).toContainText("Starla Tutor XP today");
   expect(errs).toEqual([]);
 });
 
@@ -665,8 +676,8 @@ test("forms open as their own page, with their buttons in a bar at the top, and 
   expect(errs).toEqual([]);
 });
 
-// ---- Orbit the guide ----
-test("Orbit guides you: what to do now, what's coming up, and the way through your sky", async ({ page }) => {
+// ---- Starla the guide ----
+test("Starla guides you: what to do now, what's coming up, and the way through your sky", async ({ page }) => {
   const errs = errorsOf(page);
   const day = n => { const d = new Date(Date.now() + n * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const s = JSON.parse(JSON.stringify(MINE));
@@ -689,7 +700,7 @@ test("Orbit guides you: what to do now, what's coming up, and the way through yo
   await expect(page.locator("#s-star")).toHaveValue("o-1");
   await page.locator("#s-title").fill("Lit my roommate five ways");
   await page.locator("#s-save").click();
-  // once the star is lit, Orbit moves on to the next one
+  // once the star is lit, Starla moves on to the next one
   await page.evaluate(() => { S.galaxies[0].outcomes[0].mastered = true; commit(); });
   await expect(now).toContainText("work on the star Do power math");
   // pick another galaxy to focus on: the walk-through follows, and it's kept with the sky
@@ -705,7 +716,7 @@ test("Orbit guides you: what to do now, what's coming up, and the way through yo
   expect(errs).toEqual([]);
 });
 
-test("Orbit's plan starts at the beginning for a new sky", async ({ page }) => {
+test("Starla's plan starts at the beginning for a new sky", async ({ page }) => {
   await page.goto("./");
   await page.locator('[data-act="own"]').click();
   await page.locator(".sheet-bar .back").click();                       // "Later": no goal yet
