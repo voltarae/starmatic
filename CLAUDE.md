@@ -25,9 +25,21 @@ It lives at voltarae.github.io/goal-galaxy. Volta works from an iPad; explain th
 - No pop-ups: forms and details open as their own page through `openSheet()`. Write a page with its buttons in a
   last `.actions` row; they move into the bar at the top (Cancel/Close become Back, an `id` ending `-del` stays
   at the bottom). Buttons and fields are at least 44px tall. Volta plays on an iPad and a phone.
-- Orbit is a guide first: `guidePlan()` reads the sky and lists Now / Coming up / the way through the sky. Steps
+- Starla is a guide first: `guidePlan()` reads the sky and lists Now / Coming up / the way through the sky. Steps
   are worked out fresh each time, never stored; only the focus galaxy is kept (`S.orbit.focus`).
-- Orbit can be renamed (`S.orbit.name`, `ON()` in the code). The category "Orbit Tutor XP" keeps its name.
+- Starla can be renamed (`S.orbit.name`, `ON()` in the code). The category "Starla Tutor XP" keeps its name.
+- The star bot was called Orbit until December 2026. Inside the code and in sky files she is still `orbit`
+  (`S.orbit`, `orbitView`, the `orbit` tab id); renaming those would strand players' skies. Study log lines made
+  before the change keep the title "Orbit Tutor quizzes".
+
+## License and names
+
+- The code is AGPL-3.0-or-later (`LICENSE`), copyright Volta Rae. Anyone may use, change and share it; anyone who
+  runs a changed copy for others (online included) must share their changed code under the same license.
+- The names Starmatic and Starla and the logo are Volta's (`NOTICE.md`): a changed version needs its own names.
+- AGPL section 13: the game must keep a visible link to its source (the footer's "open source (AGPL)" link).
+- Donations: the footer's "Support Starmatic" goes to voltarae.com/starmatic/support/ (Stripe, run by the
+  voltarae.com repo). Never put payment code or keys in this repo.
 
 ## Changing it
 

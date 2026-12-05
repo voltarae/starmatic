@@ -15,23 +15,23 @@ Starmatic was called Goal Galaxy. Goal Galaxy (and Syllabus Quest) files open in
 - **Study log**: self-study (20 XP an hour), workshops (30 XP an hour), certificates (250 XP more).
 - **Your level**: each time a galaxy levels up you earn XP equal to its new level; level L to L+1 takes (L+3) × 25, Skyrim's own formula.
 
-## Orbit, your star bot
+## Starla, your star bot
 
-Orbit is a little pixel-art space robot who lives in your sky, and she's your guide through it. Her **Plan** tab (the first thing on the Orbit tab) reads your whole sky and lines up:
+Starla is a little pixel-art space robot who lives in your sky, and she's your guide through it. Her **Plan** tab (the first thing on the Starla tab) reads your whole sky and lines up:
 
 - **Now:** what to do today. Setting up comes first (your goal, a galaxy, its stars, connecting a class), then overdue quests, what's due this week and how much it's worth, the daily quiz, and the next star to light in the galaxy you're working on.
 - **Coming up:** quests due in the next month, the star after this one, your next galaxy, and the galaxies about to open.
-- **Your way through the sky:** every galaxy in the order you meet it, with its level and stars. Tap **Focus here** and Orbit walks you through that galaxy's stars one at a time.
+- **Your way through the sky:** every galaxy in the order you meet it, with its level and stars. Tap **Focus here** and Starla walks you through that galaxy's stars one at a time.
 
 Each step has a button that does it (opens the quest, logs study on that star, starts the quiz), and a step goes away by itself once it's done. On the Sky tab, her card shows the step to do now; **What else?** goes through the rest. She also helps you remember what you learn.
 
 - **Feed her snacks.** A snack is a short note of something you learned, filed under a galaxy: a fact, a term, a list of key points, steps in order, a picture, a formula, an important person, or a date. Paste bulleted or numbered notes and she picks the right kind.
 - **She quizzes you.** Pick the answer, name the picture or the person, fill in a missing point, tap steps or dates into order. She brings back what you miss sooner.
 - **Daily quiz.** Five questions a day, from what you know least, with a day streak.
-- **Orbit Tutor XP.** Each right answer gives 5 XP to the snack's galaxy, up to 50 a day including a 10 XP bonus for the daily quiz. It shows in the study log as its own kind, next to self-study and workshops.
+- **Starla Tutor XP.** Each right answer gives 5 XP to the snack's galaxy, up to 50 a day including a 10 XP bonus for the daily quiz. It shows in the study log as its own kind, next to self-study and workshops.
 - **Just for fun:** star fuel, her own level, and gear she earns (a comet scarf, a bubble helmet, a turbo flame, a golden star).
 
-Snacks and Orbit are saved in your sky, so they're in your backups and your Starmatic account. You can give her another name: tap ✏️ beside her name on the Orbit tab. Pictures are shrunk to keep the file small. Orbit only talks while the game is open; she can't send notifications.
+Snacks and Starla are saved in your sky, so they're in your backups and your Starmatic account. You can give her another name: tap ✏️ beside her name on the Starla tab. Pictures are shrunk to keep the file small. Starla only talks while the game is open; she can't send notifications.
 
 ## Build a sky with AI or a worksheet
 
@@ -99,4 +99,21 @@ npx playwright test
 ## Credits
 
 - Bebas Neue (Dhamraj Kalaivanan) and Courier Prime (Alan Dague-Greene): SIL Open Font License 1.1.
-- Code and pixel art: © 2026 Volta Rae, MIT License (see `LICENSE`).
+- Code and pixel art: © 2026 Volta Rae, GNU AGPL v3 or later (see `LICENSE` and `NOTICE.md`).
+
+## Support Starmatic
+
+Starmatic is free to play, with no ads. If it helps you, you can help keep it going with a one-time or monthly
+donation at **[voltarae.com/starmatic/support](https://voltarae.com/starmatic/support/)**.
+
+## License
+
+Copyright © 2026 Volta Rae.
+
+Starmatic is free and open source under the **GNU Affero General Public License, version 3 or later**
+([LICENSE](LICENSE)). You may use, study, change and share the code. If you share a changed version, or run one
+for other people (on a website included), you must give them its full source code under the same license. So
+nobody can turn Starmatic into a closed, paid copy.
+
+The names **Starmatic** and **Starla** and the Starmatic logo are not part of that license
+([NOTICE.md](NOTICE.md)). A changed version is welcome; give it and its star bot names of their own.
