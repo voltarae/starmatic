@@ -728,3 +728,166 @@ test("Starla's plan starts at the beginning for a new sky", async ({ page }) => 
   await page.locator("#goal-save").click();
   await expect(page.locator("#plan-now + .tasks")).not.toContainText("tell me your goal");
 });
+
+// ---- Setting up a sky, step by step, with Starla ----
+const SYLLABUS = `FILM 101 Intro to Cinematography
+Instructor: Ms. Rivera
+
+Learning Outcomes
+Students will be able to:
+- Operate a cinema camera safely
+- Light a subject with three-point lighting
+- Frame shots with lines, thirds and depth
+
+Grading
+Shooting assignments 50%
+Quizzes 20%
+Final project 30%
+
+Schedule
+Unit 1: Camera Basics (Jan 12 – Jan 30)
+Unit 2: Lighting (Feb 2 – Feb 20)
+Unit 3: Composition (Feb 23 – Mar 13)
+Quiz 1 Camera parts Jan 23 20 pts
+Lighting exercise due Feb 13 50 pts
+Final project due Mar 13 100 pts
+`;
+const next = page => page.locator(".sheet-bar #wz-next").click();
+test("a teacher sets up a course sky from a syllabus with Starla, and downloads it for students", async ({ page }) => {
+  const errs = errorsOf(page);
+  await page.goto("./");
+  await page.locator('#note [data-act="wizard"]').click();
+  await expect(page.locator(".sheet-bar .back")).toHaveText("✕ Exit");
+  await expect(page.locator("#wz-say")).toContainText("Starla");
+  await page.locator('[data-role="teach"]').click();
+  // the syllabus: units with dates, learning outcomes, graded work and the grade breakdown are read into the draft
+  await page.locator("#wz-syl").fill(SYLLABUS);
+  await page.locator('[data-k="first"]').fill("2027-01-11");
+  await page.locator("#wz-read").click();
+  await expect(page.locator("#wz-found")).toContainText("3 units, 3 learning outcomes, 3 graded items (3 with dates) and a grade breakdown");
+  await next(page);
+  await expect(page.locator("#wz-goal")).toHaveValue("FILM 101 Intro to Cinematography");
+  await next(page);
+  await expect(page.locator(".wz-gname")).toHaveCount(3);
+  await expect(page.locator('[data-k="g.0.name"]')).toHaveValue("Camera Basics");
+  await expect(page.locator('[data-k="g.0.start"]')).toHaveValue("2027-01-12");
+  await expect(page.locator('[data-k="g.0.end"]')).toHaveValue("2027-01-30");
+  await page.locator("#wz-addg").click();
+  await expect(page.locator('[data-k="g.3.name"]')).toBeFocused();
+  await page.locator('[data-k="g.3.name"]').fill("Set Life");
+  await page.locator('[data-wz-move="3:-1"]').click();                   // Set Life moves up before Composition
+  await expect(page.locator('[data-k="g.2.name"]')).toHaveValue("Set Life");
+  await next(page);
+  // stars: outcomes that match a unit's name are placed for you; the rest wait for a choice
+  await expect(page.locator(".wiz-lrow")).toHaveCount(3);
+  await next(page);
+  await expect(page.locator(".sheet-bar")).toContainText("Choose a galaxy for each learning outcome");
+  await expect(page.locator(".wiz-lrow")).toHaveCount(1);                 // the two that had a galaxy went into it
+  await expect(page.locator('[data-k="g.0.stars"]')).toHaveValue("Operate a cinema camera safely");
+  await page.locator('[data-k="l.0.to"]').selectOption({ label: "☄️ Composition" });
+  await page.locator('[data-k="g.2.stars"]').fill("Follow the call sheet\nWork safely around grip and electric");
+  await next(page);
+  // graded work: on for a teacher, with the syllabus's assignments in it
+  await expect(page.locator("#wz-graded")).toBeChecked();
+  await expect(page.locator(".wz-qtitle")).toHaveCount(3);
+  await next(page);
+  // levels: in order for a course, with a target a class can reach (a class at 100% gives each of 4 galaxies 250 XP)
+  await expect(page.locator('input[value="chain"]')).toBeChecked();
+  await expect(page.locator("#wz-target")).toHaveValue("15");
+  await expect(page.locator("#wz-math")).toContainText("250 XP");
+  await next(page);
+  await expect(page.locator(".sheet-body .sky svg")).toBeVisible();
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#wz-dl").click()]);
+  expect(dl.suggestedFilename()).toBe("starmatic-film-101-intro-to-cinematography.json");
+  const file = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+  expect(file.goalGalaxy).toBe(1);
+  expect(file.galaxies.map(g => g.name)).toEqual(["Camera Basics", "Lighting", "Set Life", "Composition"]);
+  expect(file.galaxies[0]).toMatchObject({ start: "2027-01-12", end: "2027-01-30", after: null, target: 15 });
+  expect(file.galaxies[1].after).toEqual({ id: file.galaxies[0].id, level: 5 });
+  await page.locator("#wz-done").click();
+  // it's the sky now, and Starla's plan is open
+  const s = await sky(page);
+  expect(s.example).toBe(false);
+  expect(s.goal).toBe("FILM 101 Intro to Cinematography");
+  expect(s.galaxies.map(g => [g.name, g.after, g.stars])).toEqual([
+    ["Camera Basics", null, ["Operate a cinema camera safely"]],
+    ["Lighting", "Camera Basics 5", ["Light a subject with three-point lighting"]],
+    ["Set Life", "Lighting 5", ["Follow the call sheet", "Work safely around grip and electric"]],
+    ["Composition", "Set Life 5", ["Frame shots with lines, thirds and depth"]]]);
+  expect(s.classes[0]).toMatchObject({ name: "Intro to Cinematography", feeds: ["Camera Basics", "Lighting", "Set Life", "Composition"] });
+  expect(s.classes[0].quests.map(q => q.due)).toEqual(["2027-01-23", "2027-02-13", "2027-03-13"]);
+  await expect(page.locator('.views [aria-current="page"]')).toHaveAttribute("data-view", "orbit");
+  expect(await page.evaluate(() => localStorage.getItem("goal-galaxy-wizard"))).toBeNull();
+  // a student opens the teacher's file and gets the same sky, dates and all
+  await page.evaluate(() => localStorage.clear()); await page.reload();
+  await tab(page, "guide");
+  await page.locator("#gd-text").fill(JSON.stringify(file));
+  await page.locator("#gd-go").click();
+  const t = await sky(page);
+  expect(t.galaxies.length).toBe(4);
+  expect(await page.evaluate(() => S.galaxies[0].start + " " + S.galaxies[0].end)).toBe("2027-01-12 2027-01-30");
+  await expect(page.locator(".gal").first()).toContainText("📅");
+  expect(errs).toEqual([]);
+});
+
+test("a learner's set-up is kept if they leave, and adds to the sky they have", async ({ page }) => {
+  await plant(page, MINE);
+  await tab(page, "guide");
+  await page.locator("#gd-wiz").click();
+  await page.locator('[data-role="learn"]').click();
+  await next(page);                                                      // no syllabus: skip
+  await next(page);
+  await expect(page.locator(".sheet-bar")).toContainText("Name your goal");
+  await page.locator("#wz-goal").fill("Colorist");
+  await next(page);
+  await page.locator('[data-k="g.0.name"]').fill("Color grading");
+  await page.locator('[data-k="g.0.start"]').fill("2027-03-01");
+  await page.locator('[data-k="g.0.end"]').fill("2027-02-01");
+  await next(page);
+  await expect(page.locator(".sheet-bar")).toContainText("ends before it starts");
+  await page.locator('[data-k="g.0.end"]').fill("2027-04-01");
+  // leave halfway, come back later: the answers are still there
+  await page.locator(".sheet-bar .back").click();
+  await page.reload();
+  await tab(page, "guide");
+  await page.locator("#gd-wiz").click();
+  await expect(page.locator(".wiz-resume")).toContainText("Colorist");
+  await page.locator("#wz-resume").click();
+  await expect(page.locator('[data-k="g.0.name"]')).toHaveValue("Color grading");
+  await expect(page.locator('[data-k="g.0.end"]')).toHaveValue("2027-04-01");
+  await next(page);
+  await page.locator('[data-k="g.0.stars"]').fill("- Read a waveform\n- Build a look with a LUT");
+  await next(page);
+  await expect(page.locator("#wz-graded")).not.toBeChecked();           // a learner with no syllabus has no class to add
+  await next(page);
+  await expect(page.locator('input[value="open"]')).toBeChecked();
+  await expect(page.locator("#wz-unlock")).toBeDisabled();
+  await expect(page.locator("#wz-math")).toContainText("hours");
+  // done steps can be tapped to go back
+  await page.locator('.wiz-steps [data-wz-go="2"]').click();
+  await expect(page.locator("#wz-goal")).toHaveValue("Colorist");
+  for (let i = 0; i < 5; i++) await next(page);
+  await expect(page.locator("#wz-dl")).toHaveCount(0);                   // the student download is for teachers
+  await expect(page.locator(".sheet-bar #wz-done")).toHaveText("Add to my sky");
+  await page.locator("#wz-done").click();
+  const s = await sky(page);
+  expect(s.goal).toBe("Gaffer");                                         // nothing of mine is changed
+  expect(s.galaxies.map(g => g.name)).toEqual(["Lighting", "Grip", "Color grading"]);
+  expect(s.galaxies[2]).toMatchObject({ target: 25, after: null, stars: ["Read a waveform", "Build a look with a LUT"] });
+  expect(s.classes.length).toBe(1);
+});
+
+test("Starla offers the set-up when the sky is empty, and buttons are big enough for fingers", async ({ page }) => {
+  await page.goto("./");
+  await page.locator('[data-act="own"]').click();
+  await page.locator(".sheet-bar .back").click();
+  await expect(page.locator('.empty [data-act="wizard"]')).toBeVisible();
+  await tab(page, "orbit");
+  await page.locator('#plan-now + .tasks [data-go="wizard"]').click();
+  await expect(page.locator("#sheet-h")).toHaveText("Let's build a sky");
+  await page.locator('[data-role="teach"]').click();
+  await next(page); await page.locator("#wz-goal").fill("Biology 101"); await next(page);
+  for (const b of await page.locator(".sheet-card button:visible, .sheet-card input:not([type=checkbox]):not([type=radio]):not([type=file]):visible").all()){
+    const box = await b.boundingBox(); expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+});

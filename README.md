@@ -33,6 +33,23 @@ Each step has a button that does it (opens the quest, logs study on that star, s
 
 Snacks and Starla are saved in your sky, so they're in your backups and your Starmatic account. You can give her another name: tap ✏️ beside her name on the Starla tab. Pictures are shrunk to keep the file small. Starla only talks while the game is open; she can't send notifications.
 
+## Set up a sky step by step with Starla
+
+Tap **Set up my sky** (on the example sky), **Set it up with Starla** (on an empty sky) or **Build → Step by step with Starla**. Starla walks you through it, one page per step, with her tips at the top of each:
+
+1. **Who it's for.** *I'm teaching* builds a sky for a class or course: each unit is a galaxy, each learning outcome a star. *I'm learning* plans the skills for a goal, or turns a syllabus into a plan with due dates.
+2. **Syllabus** (optional). Paste a syllabus, course outline or unit plan. Starla finds the units ("Unit 2: Lighting (Feb 2 – Feb 20)", "Module 3, Weeks 7-9"), the learning outcomes, the graded work with dates and points, and the grade breakdown.
+3. **Goal.** The course name and what students can do by the end, or your own goal and why it matters.
+4. **Galaxies.** One per unit or skill, in order, with optional start and end dates.
+5. **Stars.** What you'll be able to do in each galaxy, one per line. Outcomes from the syllabus go where their words match; the rest you place with one tap.
+6. **Graded work** (optional). The class, its assignments with due dates and points, and the grade breakdown.
+7. **Levels.** Galaxies open one after another or all at once, and the target level, with the math shown: what a class at 100% gives each galaxy, or how many hours of study a level takes.
+8. **Finish.** A preview of the sky. Put it in your sky (or add it to the one you have: nothing of yours changes), and teachers can **Download for students**: students open the file from Build or Save and it becomes their own sky. The ids stay the same, so an updated file only adds what's new.
+
+Nothing goes into your sky until the last step. If you leave halfway, your answers are kept in this browser for next time.
+
+Galaxies can have dates now (from the set-up, or Edit on a galaxy). Starla focuses on the unit that's running today, and lists units starting in the next month under Coming up.
+
 ## Build a sky with AI or a worksheet
 
 Open **Build** in the game (it was called Guide). You don't have to type a sky in star by star:
