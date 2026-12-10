@@ -399,6 +399,52 @@ button.gold{background:#f6c35a;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .pstep.s-goal .sub{color:#cfeff0}
 @media (min-width:640px){.pstep{grid-template-columns:52px minmax(0,1fr) auto}.pstep .end{grid-column:auto;justify-content:flex-end}}
 
+/* Set-up with Starla: a step-by-step page for each part of a new sky */
+.wiz-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.wiz-steps li{display:flex}
+.wiz-steps span,.wiz-steps button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border:2px solid var(--rule);font-family:var(--head);font-size:1.3rem;padding:0;color:var(--gray);background:var(--paper)}
+.wiz-steps button.done{border-color:var(--ink);background:var(--teal);color:#fff;box-shadow:2px 2px 0 var(--ink)}
+.wiz-steps span.now{border-color:var(--ink);background:#f6c35a;color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.wiz-guide{grid-template-columns:96px minmax(0,1fr) !important}
+@media (max-width:640px){.wiz-guide{grid-template-columns:72px minmax(0,1fr) !important;padding:.7rem}}
+.wiz-guide .orb-bot{width:100%}
+.wiz-guide .orb-bubble{font-size:.95rem}
+.wiz-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.7rem}
+.wiz-roles legend{margin-bottom:.4rem}
+.wiz-role{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.15rem .7rem;align-items:center;text-align:left;font-weight:400;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--teal);padding:.9rem;background:var(--paper);color:var(--ink);font-size:1rem;cursor:pointer}
+.wiz-role .e{grid-row:span 2;font-size:2.2rem;line-height:1}
+.wiz-role b{font-family:var(--head);font-weight:400;font-size:1.7rem;line-height:1;letter-spacing:.02em}
+.wiz-role small{color:var(--gray);font-size:.86rem;line-height:1.35}
+.wiz-role input{grid-row:span 2}
+label.wiz-role:has(input){grid-template-columns:auto auto minmax(0,1fr)}
+label.wiz-role:has(input) small,label.wiz-role:has(input) b{grid-column:3}
+.wiz-role[aria-pressed="true"],label.wiz-role:has(input:checked){background:var(--teal-soft);box-shadow:4px 4px 0 var(--ink)}
+.wiz-resume{border-style:solid;background:#fff7dd}
+.wiz-found{margin:0;font-weight:700;color:var(--good)}
+.wiz-found:empty{display:none}
+.wiz-gals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.8rem}
+.wiz-gal{border:2px solid var(--ink);border-left:10px solid var(--gc);padding:.7rem;display:flex;flex-direction:column;gap:.55rem;box-shadow:3px 3px 0 var(--ink)}
+.wiz-gal-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.wiz-name{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.6rem}
+.wiz-name input{font-size:1.1rem}
+button.sq{min-width:44px;padding-inline:.4rem}
+.wiz-loose{border:2px dashed var(--ink);padding:.7rem;display:flex;flex-direction:column;gap:.5rem;background:#fff7dd}
+.wiz-lrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,13rem);gap:.6rem;align-items:center;border-top:1px solid var(--rule);padding-top:.5rem}
+.wiz-lrow span{overflow-wrap:anywhere}
+@media (max-width:560px){.wiz-lrow{grid-template-columns:minmax(0,1fr)}}
+.wiz-starbox{border-left:8px solid var(--gc);padding-left:.7rem}
+.wiz-starbox .nm{font-family:var(--head);font-size:1.6rem;color:var(--ink);line-height:1.05}
+.wiz-sum{display:flex;flex-direction:column;gap:.5rem}
+.wiz-sum p{margin:0}
+.wiz-sumlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+.wiz-sumlist li{border-left:8px solid var(--gc);padding:.25rem .6rem;display:flex;flex-direction:column}
+.wiz-math{margin:0}
+.wiz-door{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:.8rem;align-items:center;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--teal);padding:.7rem;background:var(--teal-soft)}
+.wiz-door .pic{background:var(--night);border:2px solid var(--ink);padding:4px;display:block}
+.wiz-door b{display:block;font-family:var(--head);font-weight:400;font-size:1.6rem;line-height:1}
+.wiz-door .sub{display:block}
+@media (max-width:480px){.wiz-door{grid-template-columns:52px minmax(0,1fr)}.wiz-door button{grid-column:1/-1}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -885,6 +931,7 @@ function normalize(d){
     color: COLORS.find(c => c[0] === g.color) ? g.color : COLORS[i % COLORS.length][0],
     target: Math.min(100, Math.max(1, +g.target||50)),
     after: g.after && typeof g.after.id === "string" ? {id:g.after.id, level:Math.min(100, Math.max(1, +g.after.level||10))} : null,
+    ...galDates(g),
     outcomes: (Array.isArray(g.outcomes) ? g.outcomes : []).filter(o => o && o.text).map(o => ({id: typeof o.id==="string"&&o.id ? o.id : newId(), text:String(o.text), mastered:!!o.mastered, from: o.from ? String(o.from) : null}))}));
   s.courses = (Array.isArray(d.courses) ? d.courses : []).map(raw => { try { return courseFrom(raw); } catch(e){ return null; } }).filter(Boolean);
   s.study = (Array.isArray(d.study) ? d.study : []).filter(e => e && e.title).map(e => ({id: typeof e.id==="string"&&e.id ? e.id : newId(), title:String(e.title),
@@ -895,6 +942,10 @@ function normalize(d){
   s.orbit = orbitFrom(d.orbit);
   return s;
 }
+// A galaxy can have dates (a unit that runs Jan 6 to Jan 24). Both are optional; a galaxy without them has no keys for them.
+const isoDay = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
+function galDates(g){ const o = {}; if (isoDay(g.start)) o.start = g.start; if (isoDay(g.end) && !(o.start && g.end < o.start)) o.end = g.end; return o; }
+const dateRange = g => g.start && g.end ? `${fmtDate(g.start)} – ${fmtDate(g.end)}` : g.start ? `from ${fmtDate(g.start)}` : g.end ? `until ${fmtDate(g.end)}` : "";
 function courseFrom(raw){
   const c = fromJSON(raw);
   c.id = (typeof raw.id === "string" && raw.id) || newId();
@@ -995,7 +1046,7 @@ function render(daily){
   // "guide" is the Build page (build a sky with AI or a worksheet); it was called Guide before Starla became your guide
   const tabs = [["sky","🌌","Sky"],["orbit","🤖",esc(ON())],["classes","📚","Classes"],["study","📖","Study"],["guide","🛠️","Build"],["file","💾","Save"]];
   $("#views").innerHTML = tabs.map(([k,i,n]) => `<button class="tab" data-view="${k}"${k===view ? ` aria-current="page"` : ""}><span class="ic" aria-hidden="true">${i}</span><span class="lb">${n}</span></button>`).join("");
-  $("#note").innerHTML = S.example ? `<div class="note"><span>👋 This is an example sky: tap around and try it. Nothing is kept until you start your own.</span><button class="fill" data-act="own">Start my sky</button></div>` : (acctNote() || backupNote());
+  $("#note").innerHTML = S.example ? `<div class="note"><span>👋 This is an example sky: tap around and try it. Nothing is kept until you start your own.</span><span class="bar-row"><button class="fill" data-act="wizard">Set up my sky</button><button class="plain" data-act="own">Start empty</button></span></div>` : (acctNote() || backupNote());
   const r = compute();
   $("#game").innerHTML = view === "classes" ? classesView(r) : view === "study" ? studyView(r) : view === "orbit" ? orbitView(r) : skyView(r);
   if (view === "orbit") orbitMount(daily);
@@ -1009,7 +1060,7 @@ function skyView(r){
     ${orbCard(r)}
     <div class="empty"><h3>🌌 Your sky is empty</h3>
       <p style="margin:0">Add a galaxy for each skill your goal needs. For a cinematographer that could be Camera, Lighting, Composition, Color and Set Life. Then add your classes and log your study to light them up.</p>
-      <div class="bar-row"><button class="teal" data-act="new-galaxy">＋ Add a galaxy</button><button class="plain" data-view="guide">🧭 Build it with AI or a worksheet</button></div></div>`;
+      <div class="bar-row"><button class="teal" data-act="wizard">🤖 Set it up with ${esc(ON())}</button><button class="plain" data-act="new-galaxy">＋ Add a galaxy</button><button class="plain" data-view="guide">🧭 Build it with AI or a worksheet</button></div></div>`;
   return `
     ${goalCard(r)}
     ${orbCard(r)}
@@ -1056,7 +1107,7 @@ function goalCard(r){
 }
 function galCard(g, r){
   const G = r.gx[g.id], a = g.after && gById(g.after.id);
-  const sub = G.locked ? `🔒 Opens at ${esc(a.name)} ${g.after.level} · ${G.xp} XP waiting` : `${STAGE_NAME[G.stage]} · ${g.outcomes.length} star${g.outcomes.length===1?"":"s"}`;
+  const sub = (G.locked ? `🔒 Opens at ${esc(a.name)} ${g.after.level} · ${G.xp} XP waiting` : `${STAGE_NAME[G.stage]} · ${g.outcomes.length} star${g.outcomes.length===1?"":"s"}`) + (dateRange(g) ? ` · 📅 ${dateRange(g)}` : "");
   return `<button class="gal ${G.locked?"locked":""}" data-g="${esc(g.id)}" style="--gc:${colorOf(g)}">
     <span class="pic">${sprite(G.stage)}</span>
     <span class="nm">${esc(g.emoji)} ${esc(g.name)}</span>
@@ -1147,7 +1198,7 @@ function galaxySheet(g){
     <p class="kick" style="color:${colorOf(g)}">Galaxy</p>
     <div style="display:flex;gap:1rem;align-items:center">
       <span class="tile" style="padding:0;box-shadow:none;border:0"><span class="pic" style="width:84px;height:84px;margin:0">${sprite(G.stage)}</span></span>
-      <div style="min-width:0"><h3>${esc(g.emoji)} ${esc(g.name)}</h3><div class="sub">${STAGE_NAME[G.stage]} · ${G.xp.toLocaleString()} XP</div></div>
+      <div style="min-width:0"><h3>${esc(g.emoji)} ${esc(g.name)}</h3><div class="sub">${STAGE_NAME[G.stage]} · ${G.xp.toLocaleString()} XP${dateRange(g) ? ` · 📅 ${dateRange(g)}` : ""}</div></div>
     </div>
     ${G.locked ? `<p class="note" style="margin:0">🔒 Opens when ${esc(a.name)} reaches level ${g.after.level}. ${G.xp} XP is waiting here for you.</p>` : ""}
     <div><div class="lvl"><span class="n num" style="font-size:3rem">Lv ${G.level}</span><span class="sub num">${G.need ? `${Math.round(G.into)} / ${G.need} XP to level ${G.level+1}` : "Level 100"} · target ${g.target}</span></div>
@@ -1185,6 +1236,7 @@ function galaxyEdit(g){
       <label>Color<select id="g-color">${COLORS.map(([n]) => `<option ${n===g.color?"selected":""}>${n}</option>`).join("")}</select></label></div>
     <div class="row"><label>Opens after<select id="g-after"><option value="">Open from the start</option>${others.map(o => `<option value="${esc(o.id)}" ${g.after&&g.after.id===o.id?"selected":""}>${esc(o.emoji)} ${esc(o.name)}</option>`).join("")}</select></label>
       <label>…reaches level<input id="g-alv" inputmode="numeric" value="${g.after ? g.after.level : 10}"></label></div>
+    <div class="row"><label>Starts (optional)<input id="g-start" type="date" value="${esc(g.start||"")}"></label><label>Ends (optional)<input id="g-end" type="date" value="${esc(g.end||"")}"></label></div>
     <label>Stars: the learning outcomes, one per line (“Light a scene with three-point lighting”)
       <textarea id="g-out" rows="6">${esc(g.outcomes.map(o => o.text).join("\n"))}</textarea></label>
     <div id="g-err" class="err" role="alert"></div>
@@ -1205,6 +1257,8 @@ function galaxyEdit(g){
       if (!(tg >= 1 && tg <= 100)) return $("#g-err").textContent = "The target level is a number from 1 to 100.";
       if (aid && !(alv >= 1 && alv <= 100)) return $("#g-err").textContent = "“Reaches level” is a number from 1 to 100.";
       if (aid && opensChain(aid, g.id)) return $("#g-err").textContent = "That would make a loop: that galaxy already opens after this one.";
+      const gs = $("#g-start").value, ge = $("#g-end").value;
+      if (gs && ge && ge < gs) return $("#g-err").textContent = "The end date comes before the start date.";
       const lines = $("#g-out").value.split("\n").map(l => l.trim()).filter(Boolean);
       const keep = g.outcomes.slice();
       const outs = lines.map(t => { const i = keep.findIndex(o => o.text === t); return i >= 0 ? keep.splice(i,1)[0] : {id:newId(), text:t, mastered:false, from:null}; });
@@ -1212,6 +1266,7 @@ function galaxyEdit(g){
       S.courses.forEach(c => c.quests.forEach(q => { if (gone.has(q.outcome)) q.outcome = null; }));
       S.study.forEach(e => { if (gone.has(e.outcome)) e.outcome = null; });
       Object.assign(g, {name, emoji: $("#g-emoji").value.trim() || "✨", target: tg, color: $("#g-color").value, after: aid ? {id:aid, level:alv} : null, outcomes: outs});
+      delete g.start; delete g.end; Object.assign(g, galDates({start:gs, end:ge}));
       if (isNew) S.galaxies.push(g);
       closeSheet(); commit(); toast(isNew ? `🌌 ${name} is in your sky` : "Galaxy saved");
     };
@@ -1351,7 +1406,8 @@ SYLLABUS:
 function readOutcomes(text){
   const out = [], bullet = /^([-•*▪◦●]|\d{1,2}[.)]|[a-h][.)]|SLO\s*#?\d+\s*[:.)\-–]?)\s*/i;
   const can = /^(students?|learners?)\s+will\b|^(be able to|demonstrate|identify|apply|analy[sz]e|create|describe|explain|evaluate|operate|use|compare|develop|produce|design|plan|build|write|perform|recogni[sz]e|discuss|interpret|execute|assess|construct)\b/i;
-  const push = t => { t = t.replace(bullet, "").replace(/^(students?|learners?)\s+will\s+(be\s+able\s+to\s+)?/i, "").replace(/^[:\-–—\s]+/, "").replace(/[;.,]\s*$/, "").trim();
+  const push = t => { if (/:\s*$/.test(t)) return;                      // "Students will be able to:" introduces the list
+    t = t.replace(bullet, "").replace(/^(students?|learners?)\s+will\s+(be\s+able\s+to\b\s*)?/i, "").replace(/^[:\-–—\s]+/, "").replace(/[;.,]\s*$/, "").trim();
     if (t.length < 8) return; t = t[0].toUpperCase() + t.slice(1); if (t.length > 140) t = t.slice(0,137).replace(/\s\S*$/, "") + "…";
     if (!out.some(o => o.toLowerCase() === t.toLowerCase())) out.push(t); };
   let inBlock = false, gap = 0;
@@ -1688,6 +1744,7 @@ function mergeSky(inc){
     let mine = S.galaxies.find(x => x.id === g.id) || S.galaxies.find(x => same(x.name, g.name));
     if (!mine){ mine = {...g, after:null, outcomes:[]}; S.galaxies.push(mine); fresh.push([mine, g]); n.galaxies++; }
     gmap[g.id] = mine.id;
+    if (!mine.start && !mine.end && (g.start || g.end)){ Object.assign(mine, galDates(g)); n.dates++; }
     for (const o of g.outcomes){
       let have = mine.outcomes.find(x => x.id === o.id) || mine.outcomes.find(x => same(x.text, o.text));
       if (!have){ have = {...o, id: ids.has(o.id) ? newId() : o.id}; mine.outcomes.push(have); ids.add(have.id); n.stars++; }
@@ -1747,7 +1804,10 @@ function guideSheet(){
   const label = hasSky() ? "Add to my sky" : "Open in my sky";
   openSheet(`
     <p class="kick">Guide</p><h3>Build a sky with AI or a worksheet</h3>
-    <p style="margin:0">You don't have to type a sky in star by star. Map your goal with an AI assistant or on a worksheet, then bring it to the box at the bottom.</p>
+    <p style="margin:0">You don't have to type a sky in star by star. Let ${esc(ON())} walk you through it, map your goal with an AI assistant or on a worksheet, then bring it to the box at the bottom.</p>
+    <div class="wiz-door"><span class="pic" aria-hidden="true">${orbSVG({face:"happy", pose:"wave", gear:S.orbit.wear})}</span>
+      <div><b>Step by step with ${esc(ON())}</b><span class="sub">For teachers setting up a course, and for students planning skills or a syllabus. About 5 minutes.</span></div>
+      <button class="teal" id="gd-wiz">Start</button></div>
     <details open><summary>✨ Let an AI map your goal</summary>
       <p class="sub">Copy this prompt into Claude or another AI assistant and add your goal at the end. It asks a few questions, then answers with your sky. Paste its whole answer below.</p>
       <div class="prompt" id="gd-prompt"></div>
@@ -1778,11 +1838,379 @@ function guideSheet(){
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([WORKSHEET], {type:"text/plain"}));
       a.download = "starmatic-worksheet.txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     card.querySelector("#gd-ws-here").onclick = () => { if (!box.value.trim()) box.value = WORKSHEET; box.rows = 16; box.focus(); fresh(); };
+    card.querySelector("#gd-wiz").onclick = () => wizard();
     card.querySelector("#gd-syl").onclick = () => ensureOwn(() => { view = "classes"; render(); importSheet(); });
     card.querySelector("#gd-file").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { box.value = String(r.result).slice(0, 600000); fresh(); }; r.readAsText(f); };
     box.oninput = fresh;
     go.onclick = () => addToSky(go, box.value, say);
   });
+}
+
+// ---------------- Set up a sky, step by step, with Starla ----------------
+// A guided set-up for two kinds of people: a teacher building a sky for a course (units become galaxies,
+// learning outcomes become stars, graded work becomes a class, and the file goes to the students), and a
+// learner planning the skills for a goal or a class. Each step is its own page. Nothing touches the sky
+// until the last step; until then the answers are a draft kept in this browser (WIZ_KEY), so a teacher can
+// leave halfway and pick up later.
+const WIZ_KEY = "goal-galaxy-wizard";
+const WIZ_STEPS = [["who","Who it's for"],["syllabus","Syllabus"],["goal","Goal"],["galaxies","Galaxies"],["stars","Stars"],["class","Graded work"],["levels","Levels"],["review","Finish"]];
+const WIZ_EMOJI = ["🪐","🌟","☄️","🌙","🚀","🔭","🛰️","💫","🌠","🌍"];
+let W = null;
+function wizBlank(){ return {v:1, step:0, role:"", syl:"", first:"", found:"", goal:"", why:"", course:{id:newId(), name:"", code:"", term:"", instructor:""},
+  gals:[], loose:[], graded:null, cats:"", quests:[], order:"", target:0, unlock:0}; }
+function wizLoad(){
+  try { const d = JSON.parse(localStorage.getItem(WIZ_KEY) || "null");
+    if (d && d.v === 1 && Array.isArray(d.gals) && Array.isArray(d.quests) && Array.isArray(d.loose)) return {...wizBlank(), ...d}; } catch(e){}
+  return null;
+}
+function wizSave(){ try { localStorage.setItem(WIZ_KEY, JSON.stringify(W)); } catch(e){} }
+function wizClear(){ try { localStorage.removeItem(WIZ_KEY); } catch(e){} W = null; }
+const wizT = (teach, learn) => W.role === "teach" ? teach : learn;
+const wizLines = t => String(t || "").split(/\r?\n/).map(cleanLine).filter(Boolean);
+function wizGal(name = "", more = {}){
+  const i = W.gals.length;
+  return {id:newId(), name, emoji:WIZ_EMOJI[i % WIZ_EMOJI.length], color:COLORS[i % COLORS.length][0], start:"", end:"", stars:"", sids:{}, ...more};
+}
+function wizard(){
+  W = wizLoad() || wizBlank();
+  wizShow(0);
+}
+
+// Units in a syllabus or course outline: "Unit 2: Lighting (Feb 3 – Feb 21)", "Module 3 - Color, Weeks 7-9"
+function readUnits(text, firstDay){
+  const out = [], seen = new Set(), year = firstDay ? +firstDay.slice(0,4) : new Date().getFullYear();
+  for (const raw of text.split(/\r?\n/)){
+    const l = raw.replace(/\s+/g, " ").trim();
+    const m = l.match(/^(?:[-•*▪◦●]\s*)?(unit|module|chapter|part|topic|theme)\s*(\d{1,2}|[ivx]{1,5})\b\s*[:.\-–—)|]?\s*(.*)$/i);
+    if (!m) continue;
+    const key = m[1].toLowerCase() + " " + m[2].toLowerCase();
+    if (seen.has(key)) continue;                               // the outline and the schedule both name Unit 1: keep the first
+    let rest = m[3]; const dates = [];
+    for (let k = 0; k < 2; k++){ const d = findDate(rest, year, firstDay); if (!d || !d.text) break; dates.push(d.due); rest = rest.replace(d.text, " "); }
+    const wk = rest.match(/\bweeks?\s*(\d{1,2})\s*(?:[-–—]|to|through)\s*(\d{1,2})\b/i) || rest.match(/\bweek\s*(\d{1,2})\b/i);
+    if (wk){
+      if (firstDay && !dates.length){ const day = (n, plus) => { const d = new Date(firstDay + "T12:00:00"); d.setDate(d.getDate() + (n-1)*7 + plus); return iso(d); };
+        dates.push(day(+wk[1], 0), day(+(wk[2] || wk[1]), 6)); }
+      rest = rest.replace(wk[0], " ");
+    }
+    const name = rest.replace(/\(\s*(?:[-–—,:]|to|through|\s)*\)/gi, " ").replace(/^[\s\-–—:|,.()]+|[\s\-–—:|,.(]+$/g, "").replace(/\s{2,}/g, " ").trim();
+    if (name.length < 2 || name.length > 70) continue;
+    if (/\b(due|quiz|exam|test|midterm|final)\b/i.test(name)) continue;          // "Unit 3 quiz due Friday" is graded work, not a unit
+    seen.add(key); dates.sort();
+    out.push({name, start:dates[0] || "", end:dates[1] || ""});
+  }
+  return out.slice(0, 16);
+}
+// Which galaxy a learning outcome most likely belongs in: the one whose name shares the most words with it
+function guessGal(text, gals){
+  const t = text.toLowerCase(), stem = w => w.replace(/(ing|ies|es|s)$/, "");
+  let best = -1, score = 0;
+  gals.forEach((g, i) => { const s = g.name.toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3).reduce((n, w) => n + (t.includes(stem(w)) ? 1 : 0), 0);
+    if (s > score){ score = s; best = i; } });
+  return best;
+}
+// What a class at 100% gives each galaxy, and the levels that suggests
+function wizSuggest(){
+  const n = Math.max(1, W.gals.length), cls = W.graded && W.quests.length ? 1000 / n : 0;
+  const target = cls ? Math.min(50, Math.max(5, Math.round(galaxyLevel(cls + 200).level / 5) * 5)) : 25;
+  return {cls, target, unlock: Math.max(2, Math.round(target / 3))};
+}
+const xpToLevel = L => (L - 1) * (L + 10);       // total XP from level 1 to level L (XP_TO_NEXT summed)
+
+// Every field on a step's page names the draft value it holds: data-k="goal", "course.code", "g.2.name", "q.0.due"
+function wizRead(card){
+  const roots = {g:W.gals, q:W.quests, l:W.loose};
+  card.querySelectorAll("[data-k]").forEach(el => {
+    if (el.type === "radio" && !el.checked) return;
+    const v = el.type === "checkbox" ? el.checked : el.value, p = el.dataset.k.split(".");
+    let o = W;
+    if (roots[p[0]]){ o = roots[p[0]][+p[1]]; p.splice(0, 2); }
+    while (p.length > 1 && o) o = o[p.shift()];
+    if (o) o[p[0]] = v;
+  });
+}
+function wizShow(i, focusSel){
+  W.step = i; if (i) W.at = i; wizSave();
+  const [key, label] = WIZ_STEPS[i], N = WIZ_STEPS.length;
+  const steps = `<ol class="wiz-steps" aria-label="Steps">${WIZ_STEPS.map(([, n], j) => `<li>${j < i ? `<button class="done" data-wz-go="${j}" aria-label="Step ${j+1}: ${n} (done, go back to it)">${j+1}</button>` : `<span class="${j === i ? "now" : ""}" ${j === i ? `aria-current="step"` : ""} aria-label="Step ${j+1}: ${n}">${j+1}</span>`}</li>`).join("")}</ol>`;
+  const head = (title, say, face = "happy") => `<p class="kick">${W.role ? wizT("🍎 Teacher set-up", "🎒 Learner set-up") + " · " : ""}Step ${i+1} of ${N}: ${label}</p><h3>${title}</h3>${steps}
+    <section class="orb-stage mini wiz-guide" aria-label="${esc(ON())} says"><div class="stars"></div><div class="orb-bot" aria-hidden="true">${orbSVG({face, pose:"wave", gear:S.orbit.wear})}</div>
+      <div class="orb-bubble" id="wz-say"><div>${say}</div></div></section>`;
+  const prev = i ? `<button class="plain" id="wz-prev">← Previous</button>` : "";
+  const next = (txt = "Next →") => `<button class="fill" id="wz-next">${txt}</button>`;
+  const err = `<div id="wz-err" class="err" role="alert"></div>`;
+  const name = esc(ON());
+  let html = "";
+  if (key === "who"){
+    const resume = W.role && W.goal !== undefined && (W.goal || W.gals.length || W.syl);
+    html = head(`Let's build a sky`, `Hi! I'm ${name}. I'll walk you through setting up a sky one step at a time. Nothing goes into your sky until the last step, and if you leave, I'll keep your answers here for next time.`, "wow") + `
+      ${resume ? `<div class="note wiz-resume"><span>📝 You started a sky${W.goal ? `: <b>${esc(W.goal)}</b>` : ""}. Pick up where you left off?</span><span class="bar-row"><button class="fill" id="wz-resume">Pick up where I left off</button><button class="plain" id="wz-over">Start over</button></span></div>` : ""}
+      <p class="kick" style="margin-top:.3rem">Who's building this sky?</p>
+      <div class="wiz-roles">
+        <button class="wiz-role" data-role="teach" aria-pressed="${W.role === "teach"}"><span class="e" aria-hidden="true">🍎</span><b>I'm teaching</b><small>Set up a sky for a class or course: each unit is a galaxy, each learning outcome a star. Then share the file with your students.</small></button>
+        <button class="wiz-role" data-role="learn" aria-pressed="${W.role === "learn"}"><span class="e" aria-hidden="true">🎒</span><b>I'm learning</b><small>Plan the skills for a goal, or turn a class syllabus into a plan with due dates and reminders.</small></button>
+      </div>${err}
+      <div class="actions">${next()}</div>`;
+  }
+  else if (key === "syllabus"){
+    html = head(wizT("Start from your syllabus?", "Have a syllabus?"),
+      wizT(`Got a syllabus, course outline or unit plan? Paste it and I'll pull out the <b>units</b>, <b>learning outcomes</b>, <b>assignments</b> and <b>dates</b>. You check everything in the next steps. No syllabus? Tap Next and type it in.`,
+        `If this is for a class, paste the syllabus and I'll find the <b>learning outcomes</b>, <b>assignments</b> and <b>due dates</b> for you. Planning on your own? Just tap Next.`), "think") + `
+      <label>${wizT("Syllabus, course outline or unit plan", "Syllabus")} (optional)<textarea id="wz-syl" data-k="syl" rows="9" placeholder="Copy the text from the PDF or the class page and paste it here…">${esc(W.syl)}</textarea></label>
+      <div class="row"><label>First day of class (turns “Week 3” into a date)<input type="date" data-k="first" value="${esc(W.first)}"></label>
+        <label>Or open a text file<input id="wz-file" type="file" accept=".txt,.md,.csv,text/plain"></label></div>
+      <div class="actions" style="justify-content:flex-start"><button class="teal" id="wz-read">Read it</button></div>
+      <p class="wiz-found" id="wz-found" role="status">${W.found ? esc(W.found) : ""}</p>${err}
+      <div class="actions">${prev}${next()}</div>`;
+  }
+  else if (key === "goal"){
+    html = head(wizT("What's the course?", "What are you working toward?"),
+      wizT(`This goes at the top of the sky, where every student sees it. Name the course, then say in one sentence what students can do by the end. That's the goal every galaxy leads to.`,
+        `Your goal shines at the top of your sky. It can be big, like a career, or close, like passing a class. Saying why it matters helps on hard days.`), "stars") + `
+      <label>${wizT("Course name", "My goal")}<input id="wz-goal" data-k="goal" value="${esc(W.goal)}" placeholder="${wizT("Intro to Cinematography", "Cinematographer, Pass Biology 101, Speak Spanish")}"></label>
+      <label>${wizT("By the end, students will be able to…", "Why it matters to me (optional)")}<textarea data-k="why" rows="3" placeholder="${wizT("Shoot and light a short scene on their own", "I want to shoot my own films")}">${esc(W.why)}</textarea></label>${err}
+      <div class="actions">${prev}${next()}</div>`;
+  }
+  else if (key === "galaxies"){
+    if (!W.gals.length) W.gals.push(wizGal());
+    const unit = wizT("unit", "skill");
+    html = head(wizT("Units: one galaxy each", "Skills: one galaxy each"),
+      wizT(`Add a galaxy for each unit or module, in the order you teach them. Dates are optional: with them, I tell students which unit is on now and which one starts next.`,
+        `Add a galaxy for each skill your goal needs. Three to six is a good start, and you can add more any time. Dates are optional, for when you plan to work on each one.`), "wow") + `
+      <ol class="wiz-gals">${W.gals.map((g, j) => `<li class="wiz-gal" style="--gc:${colorOf(g)}">
+        <div class="wiz-gal-top"><span class="kick">${wizT("Unit", "Galaxy")} ${j+1}</span>
+          <span class="bar-row"><button class="plain sq" data-wz-move="${j}:-1" ${j ? "" : "disabled"} aria-label="Move ${esc(g.name || unit)} up">↑</button><button class="plain sq" data-wz-move="${j}:1" ${j < W.gals.length - 1 ? "" : "disabled"} aria-label="Move ${esc(g.name || unit)} down">↓</button><button class="plain" data-wz-del="${j}">Remove</button></span></div>
+        <div class="wiz-name"><label>Emoji<input data-k="g.${j}.emoji" value="${esc(g.emoji)}" maxlength="8"></label><label>${wizT("Unit name", "Skill")}<input class="wz-gname" data-k="g.${j}.name" value="${esc(g.name)}" placeholder="${wizT(["Camera basics","Lighting","Composition"][j % 3], ["Lighting","Editing","Spanish"][j % 3])}"></label></div>
+        <div class="row"><label>Starts (optional)<input type="date" data-k="g.${j}.start" value="${esc(g.start)}"></label><label>Ends (optional)<input type="date" data-k="g.${j}.end" value="${esc(g.end)}"></label></div></li>`).join("")}</ol>
+      <div class="actions" style="justify-content:flex-start"><button class="teal" id="wz-addg">＋ Add a ${unit}</button></div>${err}
+      <div class="actions">${prev}${next()}</div>`;
+  }
+  else if (key === "stars"){
+    W.loose.forEach(l => { if (l.to === "" || l.to == null){ const k = guessGal(l.text, W.gals); l.to = k >= 0 ? W.gals[k].id : ""; } });
+    const opts = sel => `<option value="" ${sel ? "" : "selected"}>Choose a galaxy…</option>${W.gals.map(g => `<option value="${esc(g.id)}" ${g.id === sel ? "selected" : ""}>${esc(g.emoji)} ${esc(g.name)}</option>`).join("")}<option value="-" ${sel === "-" ? "selected" : ""}>Leave it out</option>`;
+    html = head(wizT("Learning outcomes become stars", "Stars: what you'll be able to do"),
+      wizT(`For each unit, write what students will be able to do, one per line. Start with a verb, like “Light a face with three-point lighting.” Each one becomes a star students light up as they learn it.`,
+        `For each skill, list what you want to be able to do, one per line. Small and specific works best, like “Pull focus on a moving subject.” Later I'll walk you through them one at a time.`), "stars") + `
+      ${W.loose.length ? `<section class="wiz-loose"><p class="kick">📄 From your syllabus: choose a galaxy for each</p>
+        ${W.loose.map((l, j) => `<div class="wiz-lrow"><span>${esc(l.text)}</span><select data-k="l.${j}.to" aria-label="Galaxy for: ${esc(l.text)}">${opts(l.to)}</select></div>`).join("")}
+        <div class="actions" style="justify-content:flex-start"><button class="teal" id="wz-place">Put them in</button></div></section>` : ""}
+      ${W.gals.map((g, j) => `<label class="wiz-starbox" style="--gc:${colorOf(g)}"><span class="nm">${esc(g.emoji)} ${esc(g.name)}${g.start || g.end ? ` <span class="sub">· ${esc(dateRange(g))}</span>` : ""}</span>
+        <textarea data-k="g.${j}.stars" rows="${Math.max(3, Math.min(8, wizLines(g.stars).length + 1))}" placeholder="${wizT("Students can…", "I can…")} one per line">${esc(g.stars)}</textarea></label>`).join("")}${err}
+      <div class="actions">${prev}${next()}</div>`;
+  }
+  else if (key === "class"){
+    if (W.graded === null) W.graded = W.role === "teach" || W.quests.length > 0;
+    if (!W.course.name) W.course.name = W.goal;
+    const cats = wizLines(W.cats).map(l => l.replace(/[,:\t]\s*[\d.]+\s*%?$/, "").trim()).filter(Boolean);
+    html = head(wizT("Graded work", "Classes and due dates"),
+      wizT(`Add the assignments, quizzes and exams, with due dates and points. Students' grades send XP to the galaxies, and I remind them what's due this week. If you don't grade in Starmatic, untick the box.`,
+        `Is this sky for a class? Add its assignments and due dates, and I'll remind you what's due and how much each one counts. Not for a class? Untick the box and go on.`), "think") + `
+      <label class="check"><input type="checkbox" id="wz-graded" data-k="graded" ${W.graded ? "checked" : ""}> ${wizT("This course has graded work", "This sky has a class with graded work")}</label>
+      ${W.graded ? `
+      <div class="row"><label>Class name<input data-k="course.name" value="${esc(W.course.name)}"></label><label>Course code<input data-k="course.code" value="${esc(W.course.code)}" placeholder="FILM 101"></label></div>
+      <div class="row"><label>Term<input data-k="course.term" value="${esc(W.course.term)}" placeholder="Spring 2027"></label><label>${wizT("Teacher", "Instructor")}<input data-k="course.instructor" value="${esc(W.course.instructor)}"></label></div>
+      <label>Grade breakdown, one per line, like “Quizzes, 20” (leave it empty if it's graded by total points)<textarea data-k="cats" rows="${Math.max(3, wizLines(W.cats).length + 1)}" placeholder="Assignments, 40\nQuizzes, 20\nFinal project, 40">${esc(W.cats)}</textarea></label>
+      <p class="kick">📜 Assignments, quizzes and exams</p>
+      ${W.quests.length ? `<div class="preview"><table>
+        <thead><tr><th>Title</th><th>Category</th><th>Due</th><th>Points</th><th><span class="sr">Remove</span></th></tr></thead>
+        <tbody>${W.quests.map((q, j) => `<tr>
+          <td><input data-k="q.${j}.title" value="${esc(q.title)}" aria-label="Title" class="wz-qtitle"></td>
+          <td><input data-k="q.${j}.cat" value="${esc(q.cat)}" aria-label="Category" list="wz-cats"></td>
+          <td><input type="date" data-k="q.${j}.due" value="${esc(q.due || "")}" aria-label="Due date"></td>
+          <td><input data-k="q.${j}.max" inputmode="decimal" value="${esc(q.max)}" aria-label="Points" style="width:5rem"></td>
+          <td class="c"><button class="plain sq" data-wz-qdel="${j}" aria-label="Remove ${esc(q.title || "this one")}">✕</button></td></tr>`).join("")}</tbody></table></div>
+        <datalist id="wz-cats">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist>` : `<p class="sub" style="margin:0">None yet.</p>`}
+      <div class="actions" style="justify-content:flex-start"><button class="teal" id="wz-addq">＋ Add one</button></div>` : ""}${err}
+      <div class="actions">${prev}${next()}</div>`;
+  }
+  else if (key === "levels"){
+    const sug = wizSuggest();
+    if (!W.order) W.order = W.role === "teach" ? "chain" : "open";
+    if (!W.target) W.target = sug.target;
+    if (!W.unlock) W.unlock = sug.unlock;
+    html = head("How the sky opens",
+      wizT(`Should units open one after another, or all at once? In order keeps students on the current unit: the next one opens when they reach the level you choose here.`,
+        `Want to unlock skills in order, like a game? Or keep them all open and learn in any order? You can change this for any galaxy later.`), "think") + `
+      <fieldset class="wiz-roles" style="border:0;padding:0;margin:0"><legend class="kick">Galaxies open</legend>
+        <label class="wiz-role"><input type="radio" name="wz-order" data-k="order" value="chain" ${W.order === "chain" ? "checked" : ""}><span class="e" aria-hidden="true">🔓</span><b>One after another</b><small>${wizT("Unit 2 opens once a student reaches the level below in unit 1, and so on.", "Each galaxy opens when the one before it reaches the level below.")}</small></label>
+        <label class="wiz-role"><input type="radio" name="wz-order" data-k="order" value="open" ${W.order === "open" ? "checked" : ""}><span class="e" aria-hidden="true">🌌</span><b>All open from the start</b><small>Learn them in any order.</small></label>
+      </fieldset>
+      <div class="row"><label>Target level for each galaxy (1 to 100)<input id="wz-target" data-k="target" inputmode="numeric" value="${esc(W.target)}"></label>
+        <label>The next one opens at level<input id="wz-unlock" data-k="unlock" inputmode="numeric" value="${esc(W.unlock)}" ${W.order === "chain" ? "" : "disabled"}></label></div>
+      <p class="sub wiz-math" id="wz-math"></p>${err}
+      <div class="actions">${prev}${next()}</div>`;
+  }
+  else if (key === "review"){
+    const sky = wizSky(), keep = S, has = hasSky();
+    let pic = ""; S = sky; try { pic = skySVG(compute()); } finally { S = keep; }
+    const empty = sky.galaxies.filter(g => !g.outcomes.length), c = sky.courses[0];
+    const dated = c ? c.quests.filter(q => q.due).length : 0;
+    html = head("Check it and finish",
+      wizT(`Here's your course sky! Put it in your own Starmatic to try it out, and download the file for your students. They open it from <b>Build</b> or <b>Save</b>, and it becomes their own sky to light up.`,
+        `Here's your sky! Once it's in, I'll be on the ${name} tab with your first steps.`), "stars") + `
+      <div class="sky">${pic}</div>
+      <section class="wiz-sum">
+        <p><b>🎯 ${esc(sky.goal.title)}</b>${sky.goal.why ? `<br><span class="sub">${esc(sky.goal.why)}</span>` : ""}</p>
+        <ol class="wiz-sumlist">${sky.galaxies.map((g, j) => `<li style="--gc:${colorOf(g)}"><b>${esc(g.emoji)} ${esc(g.name)}</b>
+          <span class="sub">${g.outcomes.length} star${g.outcomes.length === 1 ? "" : "s"} · target level ${g.target}${g.after ? ` · opens at ${esc(sky.galaxies[j-1].name)} level ${g.after.level}` : " · open from the start"}${dateRange(g) ? ` · 📅 ${dateRange(g)}` : ""}</span></li>`).join("")}</ol>
+        ${c ? `<p>📚 <b>${esc(c.code ? c.code + " " : "")}${esc(c.name)}</b>: ${c.quests.length} graded item${c.quests.length === 1 ? "" : "s"}${c.quests.length ? `, ${dated} with a due date` : ""}${c.categories.length ? `, grade breakdown in ${c.categories.length} parts` : ""}. Grades light up all ${sky.galaxies.length} galaxies.</p>` : ""}
+        ${empty.length ? `<p class="warn">⭐ ${empty.map(g => esc(g.name)).join(", ")} ${empty.length === 1 ? "has" : "have"} no stars yet. That's fine: ${wizT("add them later", "I'll remind you to add some")}, or go back to Stars.</p>` : ""}
+      </section>
+      ${has ? `<p class="sub" style="margin:0">You already have a sky. <b>Add to my sky</b> adds what's new and changes nothing you have. A copy of your sky is kept in Save → History first either way.</p>` : ""}
+      ${err}
+      <div class="actions">${prev}${W.role === "teach" ? `<button class="plain" id="wz-dl">⬇ Download for students</button>` : ""}${has ? `<button class="plain" id="wz-new">Start a new sky with it</button><button class="fill" id="wz-done">Add to my sky</button>` : `<button class="fill" id="wz-done">Put it in my sky</button>`}</div>`;
+  }
+  openSheet(html, card => wizMount(card, key));
+  const back = $("#sheet .sheet-bar .back"); if (back){ back.textContent = "✕ Exit"; back.setAttribute("aria-label", "Exit set-up. Your answers are kept for next time."); }
+  if (focusSel){ const el = $("#sheet " + focusSel); if (el){ el.scrollIntoView({block:"center"}); el.focus({preventScroll:true}); } }
+}
+function wizMount(card, key){
+  const errEl = card.querySelector("#wz-err"), bad = t => { errEl.textContent = t; return false; };
+  const read = () => wizRead(card);
+  const again = sel => wizShow(W.step, sel);            // callers read the fields first: after a move, the old fields no longer match
+  card.addEventListener("input", () => { read(); wizSave(); });
+  card.addEventListener("change", () => { read(); wizSave(); });
+  card.querySelectorAll("[data-wz-go]").forEach(b => b.onclick = () => { read(); wizShow(+b.dataset.wzGo); });
+  const prev = card.querySelector("#wz-prev"); if (prev) prev.onclick = () => { read(); wizShow(W.step - 1); };
+  const next = card.querySelector("#wz-next"); if (next) next.onclick = () => { read(); if (wizCheck(key, bad)) wizShow(W.step + 1); };
+  if (key === "who"){
+    card.querySelectorAll("[data-role]").forEach(b => b.onclick = () => { W.role = b.dataset.role; wizShow(1); });
+    const res = card.querySelector("#wz-resume"); if (res) res.onclick = () => wizShow(Math.min(W.at || 1, WIZ_STEPS.length - 1));
+    const over = card.querySelector("#wz-over"); if (over) over.onclick = () => armed(over, "Tap again: clear my answers", () => { W = wizBlank(); wizShow(0); });
+  }
+  if (key === "syllabus"){
+    card.querySelector("#wz-file").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { card.querySelector("#wz-syl").value = String(r.result).slice(0, 300000); read(); wizSave(); }; r.readAsText(f); };
+    card.querySelector("#wz-read").onclick = () => { read(); const t = wizReadSyllabus(); if (t === null) return bad("I couldn't find units, learning outcomes or assignments in that. You can still tap Next and type them in.");
+      errEl.textContent = ""; wizSave(); card.querySelector("#wz-found").textContent = t; };
+  }
+  if (key === "galaxies"){
+    card.querySelector("#wz-addg").onclick = () => { read(); W.gals.push(wizGal()); again(`[data-k="g.${W.gals.length-1}.name"]`); };
+    card.querySelectorAll("[data-wz-del]").forEach(b => b.onclick = () => { read(); const j = +b.dataset.wzDel, g = W.gals[j];
+      if (g.name || g.stars) return armed(b, "Tap again to remove", () => { W.gals.splice(j, 1); again(); });
+      W.gals.splice(j, 1); again(); });
+    card.querySelectorAll("[data-wz-move]").forEach(b => b.onclick = () => { read(); const [j, d] = b.dataset.wzMove.split(":").map(Number), k = j + d;
+      if (k < 0 || k >= W.gals.length) return; [W.gals[j], W.gals[k]] = [W.gals[k], W.gals[j]]; again(`[data-wz-move="${k}:${d}"]`); });
+  }
+  if (key === "stars"){
+    const place = card.querySelector("#wz-place"); if (place) place.onclick = () => { read(); wizPlace(); again(); };
+  }
+  if (key === "class"){
+    card.querySelector("#wz-graded").onchange = () => { read(); again(); };
+    const addq = card.querySelector("#wz-addq"); if (addq) addq.onclick = () => { read(); W.quests.push({id:newId(), title:"", cat:"", due:"", max:100}); again(`[data-k="q.${W.quests.length-1}.title"]`); };
+    card.querySelectorAll("[data-wz-qdel]").forEach(b => b.onclick = () => { read(); W.quests.splice(+b.dataset.wzQdel, 1); again(); });
+  }
+  if (key === "levels"){
+    const math = () => { read(); const t = Math.round(+W.target), u = card.querySelector("#wz-unlock"), s = wizSuggest(), n = W.gals.length;
+      u.disabled = W.order !== "chain";
+      if (!(t >= 1 && t <= 100)) return card.querySelector("#wz-math").textContent = "";
+      const need = xpToLevel(t), hrs = Math.round(need / KINDS.study.rate);
+      card.querySelector("#wz-math").innerHTML = `Level ${t} takes <b class="num">${need.toLocaleString()} XP</b> in a galaxy.` +
+        (s.cls ? ` A class at 100% gives each of the ${n} galaxies <b class="num">${Math.round(s.cls)} XP</b> (about level ${galaxyLevel(s.cls).level}); study, workshops and ${esc(ON())}'s quizzes make up the rest. I'd suggest <b>${s.target}</b>.`
+          : ` That's about <b class="num">${hrs} hour${hrs === 1 ? "" : "s"}</b> of self-study, or less with workshops and ${esc(ON())}'s quizzes. I'd suggest <b>${s.target}</b> to start.`); };
+    card.addEventListener("input", math); card.addEventListener("change", math); math();
+  }
+  if (key === "review"){
+    const dl = card.querySelector("#wz-dl");
+    if (dl) dl.onclick = () => {
+      const sky = wizSky(), slug = (sky.goal.title || "sky").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "sky";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({goalGalaxy:1, ...sky}, null, 1)], {type:"application/json"}));
+      a.download = `starmatic-${slug}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      bad(""); toast("⬇ Sky file downloaded. Send it to your students.");
+    };
+    card.querySelector("#wz-done").onclick = () => wizFinish(hasSky() ? "add" : "new");
+    const fresh = card.querySelector("#wz-new"); if (fresh) fresh.onclick = () => armed(fresh, "Tap again: this replaces your sky", () => wizFinish("new"));
+  }
+}
+// Checks before moving on. Each returns false (and says why) or true.
+function wizCheck(key, bad){
+  if (key === "who" && !W.role) return bad("Choose who's building this sky.");
+  if (key === "goal" && !W.goal.trim()) return bad(wizT("Name the course.", "Name your goal. It can change later."));
+  if (key === "galaxies"){
+    W.gals = W.gals.filter(g => g.name.trim() || g.stars.trim());
+    if (!W.gals.length){ W.gals.push(wizGal()); wizShow(W.step); $("#wz-err").textContent = wizT("Add at least one unit.", "Add at least one skill."); return false; }
+    const noName = W.gals.findIndex(g => !g.name.trim()); if (noName >= 0) return bad(`Galaxy ${noName + 1} needs a name.`);
+    const late = W.gals.find(g => g.start && g.end && g.end < g.start); if (late) return bad(`${late.name} ends before it starts. Check its dates.`);
+    const seen = new Set(); for (const g of W.gals){ const k = g.name.trim().toLowerCase(); if (seen.has(k)) return bad(`Two galaxies are called “${g.name.trim()}”. Give each its own name.`); seen.add(k); }
+  }
+  if (key === "stars"){
+    wizPlace();
+    if (W.loose.length){ wizShow(W.step); $("#wz-err").textContent = "Choose a galaxy for each learning outcome from your syllabus, or pick “Leave it out”."; return false; }
+  }
+  if (key === "class" && W.graded){
+    for (const line of wizLines(W.cats)) if (!/^(.*?)[,:\t]\s*([\d.]+)\s*%?$/.test(line)) return bad(`Couldn't read “${line}” in the grade breakdown. Write it like “Quizzes, 20”.`);
+    W.quests = W.quests.filter(q => q.title.trim() || q.due);
+    const q = W.quests.find(q => !q.title.trim()); if (q) return bad("One of the assignments has a date but no title.");
+    const p = W.quests.find(q => !(+q.max > 0)); if (p) return bad(`“${p.title}” needs points above 0.`);
+  }
+  if (key === "levels"){
+    const t = Math.round(+W.target), u = Math.round(+W.unlock);
+    if (!(t >= 1 && t <= 100)) return bad("The target level is a number from 1 to 100.");
+    if (W.order === "chain" && !(u >= 1 && u <= t)) return bad(`“Opens at level” is a number from 1 to the target, ${t}.`);
+    W.target = t; W.unlock = u;
+  }
+  return true;
+}
+// Syllabus outcomes with a galaxy chosen go into that galaxy's stars
+function wizPlace(){
+  W.loose = W.loose.filter(l => {
+    if (l.to === "-") return false;
+    const g = W.gals.find(g => g.id === l.to); if (!g) return true;
+    if (!wizLines(g.stars).some(t => same(t, l.text))) g.stars = (g.stars.trim() ? g.stars.trim() + "\n" : "") + l.text;
+    return false;
+  });
+}
+// Read a pasted syllabus into the draft. Only fills what's empty or missing; returns what was found, or null.
+function wizReadSyllabus(){
+  const text = W.syl.trim(); if (!text) return null;
+  const c = readSyllabus(text, W.first || null), outs = readOutcomes(text), units = readUnits(text, W.first || null);
+  if (!units.length && !outs.length && !c.quests.length) return null;
+  if (!W.goal) W.goal = (c.code ? c.code + " " : "") + c.name;
+  if (!W.course.name) W.course.name = c.name;
+  if (!W.course.code) W.course.code = c.code;
+  if (!W.course.instructor) W.course.instructor = c.instructor;
+  W.gals = W.gals.filter(g => g.name.trim() || g.stars.trim());
+  for (const u of units) if (!W.gals.some(g => same(g.name, u.name))) W.gals.push(wizGal(u.name, {start:u.start, end:u.end}));
+  const have = W.gals.flatMap(g => wizLines(g.stars));
+  for (const t of outs) if (!have.some(h => same(h, t)) && !W.loose.some(l => same(l.text, t))) W.loose.push({text:t, to:""});
+  for (const q of c.quests) if (!W.quests.some(x => same(x.title, q.title))) W.quests.push({id:q.id, title:q.title, cat:q.cat, due:q.due || "", max:q.max, extra:q.extra});
+  if (!W.cats.trim() && c.categories.length) W.cats = c.categories.map(k => `${k.name}, ${k.weight}`).join("\n");
+  if (c.quests.length) W.graded = true;
+  const w = (n, one, many) => n ? `${n} ${n === 1 ? one : many}` : "";
+  const dated = c.quests.filter(q => q.due).length;
+  const parts = [w(units.length, "unit", "units"), w(outs.length, "learning outcome", "learning outcomes"), c.quests.length ? w(c.quests.length, "graded item", "graded items") + (dated ? ` (${dated} with dates)` : "") : "", c.categories.length ? "a grade breakdown" : ""].filter(Boolean);
+  W.found = `✓ I found ${parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0]}. Tap Next to check them.`;
+  return W.found;
+}
+// The draft as a sky. Galaxy, star, class and quest ids stay the same each time, so a teacher can send an
+// updated file and students' "Add to my sky" adds only what's new.
+function wizSky(){
+  const graded = W.graded && (W.quests.length || W.cats.trim());
+  const gals = W.gals.map((g, i) => {
+    g.sids = g.sids || {};
+    return {id:g.id, name:g.name.trim(), emoji:g.emoji.trim() || "✨", color:g.color, target:W.target || 50,
+      after: W.order === "chain" && i > 0 ? {id:W.gals[i-1].id, level:W.unlock || 10} : null, start:g.start, end:g.end,
+      outcomes: wizLines(g.stars).map(t => ({id: g.sids[t] || (g.sids[t] = newId()), text:t, mastered:false, from: graded ? W.course.id : null}))};
+  });
+  const course = graded ? [{id:W.course.id, name:W.course.name.trim() || W.goal.trim(), code:W.course.code.trim(), term:W.course.term.trim(), instructor:W.course.instructor.trim(),
+    categories: wizLines(W.cats).map(l => l.match(/^(.*?)[,:\t]\s*([\d.]+)\s*%?$/)).filter(Boolean).map(m => ({name:m[1].trim(), weight:+m[2]})),
+    quests: W.quests.filter(q => q.title.trim()).map(q => ({id:q.id, title:q.title.trim(), cat:q.cat.trim(), due:q.due || null, max:+q.max > 0 ? +q.max : 100, score:null, done:false, extra:!!q.extra, outcome:null})),
+    galaxies: gals.map(g => g.id)}] : [];
+  wizSave();
+  return normalize({goal:{title:W.goal.trim(), why:W.why.trim()}, galaxies:gals, courses:course, study:[], snacks:[]});
+}
+function wizFinish(how){
+  const sky = wizSky(), role = W.role;
+  if (how === "add"){
+    safeCopy("Before the set-up with " + ON());
+    const n = mergeSky(sky); wizClear(); view = "orbit"; orbTab = "guide"; closeSheet(); commit(); swarm();
+    const st = $(".orb-stage"); if (st) st.scrollIntoView({block:"start"});
+    return toast(tally(n) ? `🌌 Added ${tally(n)}` : "Your sky already had all of this.");
+  }
+  if (hasSky()) safeCopy("Before the set-up with " + ON());
+  if (!S.example) sky.orbit = S.orbit;                // your star bot keeps her name, level and gear
+  S = sky; wizClear(); activeCourse = null; view = "orbit"; orbTab = "guide"; before = snapshot(); persist(); closeSheet(); render(); swarm();
+  const st = $(".orb-stage"); if (st) st.scrollIntoView({block:"start"}); else scrollTo({top:0});
+  toast(role === "teach" ? "🌌 Your course sky is ready" : "🌌 Your sky is ready. Here's where to start!");
 }
 
 // ---------------- Offline, home screen, and asking the browser to keep the sky ----------------
@@ -2250,8 +2678,9 @@ function skyPath(){ const d = depths(); return S.galaxies.map((g, i) => [g, i]).
 function guideFocus(r, path){
   const pick = gById(S.orbit.focus);
   if (pick && !r.gx[pick.id].locked) return pick;
-  const open = path.filter(g => !r.gx[g.id].locked);
-  return open.find(g => r.gx[g.id].level < g.target) || open[0] || null;
+  const open = path.filter(g => !r.gx[g.id].locked), t = todayISO();
+  const on = open.find(g => (g.start || g.end) && (!g.start || g.start <= t) && (!g.end || g.end >= t) && r.gx[g.id].level < g.target);   // the unit running now
+  return on || open.find(g => r.gx[g.id].level < g.target) || open[0] || null;
 }
 function guidePlan(r){
   const t = todayISO(), wk = iso(new Date(Date.now() + 7*DAY)), month = iso(new Date(Date.now() + 30*DAY)), fuel = orbFuel();
@@ -2259,7 +2688,7 @@ function guidePlan(r){
   const gl = g => `${esc(g.emoji)} <b>${esc(g.name)}</b>`;
   // 1. Setting up: a goal, galaxies, stars in them, classes connected
   if (!S.goal.title) now.push({face:"think", icon:"🎯", html:`First, tell me your <b>goal</b>, the thing you're working toward. Then I can plan the way there.`, go:["goal","Set my goal"]});
-  if (!S.galaxies.length) now.push({face:"wow", icon:"🌌", html:`Add a <b>galaxy</b> for each skill your goal needs. Start with the one you're learning right now.`, go:["new-galaxy","Add a galaxy"]});
+  if (!S.galaxies.length) now.push({face:"wow", icon:"🌌", html:`Add a <b>galaxy</b> for each skill your goal needs. I can walk you through it step by step, or add one yourself.`, go:["wizard","Set it up with me"], alt:["new-galaxy","Add a galaxy"]});
   else if (focus && !focus.outcomes.length) now.push({face:"think", icon:"⭐", html:`${gl(focus)} has no stars yet. Add what you want to be able to do, one per line, and I'll walk you through them.`, go:["edit:" + focus.id,"Add stars"]});
   for (const c of S.courses) if (!(c.galaxies||[]).length && S.galaxies.length) now.push({face:"think", icon:"📚", html:`<b>${esc(c.code||c.name)}</b> isn't lighting any galaxy yet. Connect it so its grades count.`, go:["feeds:" + c.id,"Connect it"]});
   // 2. Class work: late first, then what's due this week; later dates are coming up
@@ -2295,6 +2724,7 @@ function guidePlan(r){
   // 6. Coming up in the sky: the next galaxy after this one, and the galaxies about to open
   const after = focus && path.find(g => g !== focus && !r.gx[g.id].locked && r.gx[g.id].level < g.target);
   if (after) next.push({icon:"🪐", html:`After ${esc(focus.name)}, your next galaxy is ${gl(after)}.`, go:[`focus:${after.id}`,"Focus on it"]});
+  path.filter(g => g.start && g.start > t && g.start <= month && g !== after).forEach(g => next.push({icon:"🗓️", html:`${gl(g)} starts ${fmtDate(g.start)}.`, go:[`galaxy:${g.id}`,"Open"]}));
   path.filter(g => r.gx[g.id].locked && gById(g.after.id)).map(g => [g, gById(g.after.id)]).map(([g, a]) => [g, a, g.after.level - r.gx[a.id].level])
     .sort((x, y) => x[2] - y[2]).slice(0, 2).forEach(([g, a, n]) => next.push({icon:"🔓", html:`${gl(g)} opens when ${esc(a.name)} reaches level ${g.after.level} (${n} level${n === 1 ? "" : "s"} to go).`, go:[`galaxy:${g.id}`,"Open"]}));
   if (!now.length) now.push({face:"happy", icon:"✨", html: S.galaxies.length ? `You're all caught up! Your sky is looking bright. Feed me what you learn and I'll help it stick.` : `Hi, I'm ${name}! Tell me your goal and I'll guide you there.`});
@@ -2333,6 +2763,7 @@ function guideHTML(r){
 function guideGo(go){
   const [k, x, y] = go.split(":");
   if (k === "goal") goalSheet();
+  else if (k === "wizard") wizard();
   else if (k === "new-galaxy") galaxyEdit(null);
   else if (k === "galaxy") openGalaxy(x);
   else if (k === "edit"){ const g = gById(x); if (g) galaxyEdit(g); }
@@ -2704,7 +3135,8 @@ document.addEventListener("click", e => {
   if (a === "later"){ setMeta({nudgedOn:todayISO()}); render(); return; }
   if (a === "acct-connect") return acctConnect();
   if (a === "acct-off"){ acctOff(); render(); return; }
-  if (a === "own") ensureOwn(() => { view = "sky"; render(); galaxyEdit(null); });
+  if (a === "wizard") wizard();
+  else if (a === "own") ensureOwn(() => { view = "sky"; render(); galaxyEdit(null); });
   else if (a === "goal") goalSheet();
   else if (a === "new-galaxy") galaxyEdit(null);
   else if (a === "add-study") S.galaxies.length ? studySheet({id:newId(), title:"", date:todayISO(), kind:"study", hours:1, galaxy:S.galaxies[0].id, outcome:null, note:""}, true) : galaxyEdit(null);

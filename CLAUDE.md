@@ -27,6 +27,10 @@ It lives at voltarae.github.io/goal-galaxy. Volta works from an iPad; explain th
   at the bottom). Buttons and fields are at least 44px tall. Volta plays on an iPad and a phone.
 - Starla is a guide first: `guidePlan()` reads the sky and lists Now / Coming up / the way through the sky. Steps
   are worked out fresh each time, never stored; only the focus galaxy is kept (`S.orbit.focus`).
+- Set-up with Starla (`wizard()`): one page per step through `openSheet()`. The answers are a draft in
+  `goal-galaxy-wizard` (localStorage) until the last step, which builds the sky with `wizSky()` and opens it or
+  adds it with `mergeSky()`. Galaxies may have optional `start` and `end` dates (`galDates()`); a galaxy without
+  dates has no keys for them.
 - Starla can be renamed (`S.orbit.name`, `ON()` in the code). The category "Starla Tutor XP" keeps its name.
 - The star bot was called Orbit until December 2026. Inside the code and in sky files she is still `orbit`
   (`S.orbit`, `orbitView`, the `orbit` tab id); renaming those would strand players' skies. Study log lines made
