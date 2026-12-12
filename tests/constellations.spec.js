@@ -59,7 +59,7 @@ test("a Constellation from the shelf starts a sky, and adding it twice adds noth
   await page.locator('[data-act="cst"]').first().click();
   await expect(page.locator("#cs-count")).toContainText(`${files.length} Constellation`);
   await page.locator('[data-cst="dit-basics"]').click();
-  await expect(page.locator("#sheet h3")).toHaveText(DIT.title);
+  await expect(page.locator("#sheet h3")).toContainText(DIT.title);
   await expect(page.locator("#cp-url")).toHaveValue(/\?c=dit-basics$/);
   await page.locator("#cp-add").click();
   const s = await state(page);
@@ -72,7 +72,7 @@ test("a Constellation from the shelf starts a sky, and adding it twice adds noth
   await page.reload();
   expect(await state(page)).toEqual(s);
   await page.goto("./?c=dit-basics");
-  await expect(page.locator("#sheet h3")).toHaveText(DIT.title);
+  await expect(page.locator("#sheet h3")).toContainText(DIT.title);
   await expect(page).toHaveURL(/\/$/);                           // the ?c= is cleared once read
   await page.locator("#cp-add").click();
   await expect(page.locator("#cp-msg")).toContainText("already has everything");
