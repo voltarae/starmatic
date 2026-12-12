@@ -1,0 +1,31 @@
+name: Share a Constellation
+description: Send a learning Constellation for the shelf, if you'd rather not open a pull request.
+title: "Constellation: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Make your Constellation in Starmatic (**Build → Constellations → Make your own**), tap **Copy the file**, and paste it below.
+        The guide is in [constellations/README.md](https://github.com/voltarae/starmatic/blob/main/constellations/README.md).
+  - type: textarea
+    id: who
+    attributes:
+      label: Who is it for?
+      description: A line about who will learn from it.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: The Constellation file
+      description: Paste the whole file. It starts with {"starmaticConstellation"
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: mine
+    attributes:
+      label: Sharing
+      options:
+        - label: This is mine to share, and it can be shared under the license named in the file.
+          required: true

@@ -1,0 +1,54 @@
+# Constellations: rebuild constellations/index.json (the list the game's shelf shows) after a merge, so people who
+# add a Constellation never have to touch it. Then ask GitHub Pages to publish.
+#
+# A merge made by "Merge when green" doesn't start other workflows on its own, so this also runs when that
+# workflow finishes. It only ever commits constellations/index.json, and only when it changed.
+name: Constellations index
+
+on:
+  push:
+    branches: [main]
+    paths: ["constellations/**", "tools/constellations.js"]
+  workflow_run:
+    workflows: ["Merge when green"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: constellations-index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    name: Rebuild the Constellations list
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Check every Constellation and rebuild the list
+        run: node tools/constellations.js
+      - name: Save the list if it changed
+        id: save
+        run: |
+          if git diff --quiet -- constellations/index.json; then echo "The list is already up to date."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add constellations/index.json
+          git commit -m "Update the Constellations list"
+          git push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Publish the site
+        if: steps.save.outputs.pushed == 'true'
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --jq '.status'

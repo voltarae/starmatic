@@ -3,6 +3,7 @@
 //    time the game is opened. With no connection, or a very slow one, the kept copy opens instead.
 //  - Fonts, icons and the manifest are served from the kept copy and refreshed in the background.
 // Your sky never passes through here: it lives in the browser's localStorage.
+//  - The Constellation library is fetched fresh when there's a connection, and kept for when there isn't.
 const CACHE = "goal-galaxy-shell-v1";
 const SHELL = [
   "./",
@@ -29,7 +30,7 @@ self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
-  e.respondWith(isPage ? page(req) : kept(req));
+  e.respondWith(isPage ? page(req) : url.pathname.includes("/constellations/") ? fresh(req) : kept(req));
 });
 
 // The page: network first, the kept copy if that fails or takes too long.
@@ -44,6 +45,18 @@ async function page(req){
   const copy = await cache.match("./");
   if (copy) return copy;
   return net.catch(() => new Response("Starmatic needs a connection the first time it opens.", {status: 503, headers: {"Content-Type": "text/plain"}}));
+}
+// The Constellation library (constellations/): the newest copy when there's a connection, so new ones show up
+// right away; the copy kept from the last visit when there isn't.
+async function fresh(req){
+  const cache = await caches.open(CACHE);
+  try {
+    const r = await fetch(req.url, {cache: "no-cache"});
+    if (r.ok) cache.put(req.url, r.clone());
+    return r;
+  } catch (err) {
+    return (await cache.match(req.url)) || Response.error();
+  }
 }
 // Everything else: the kept copy right away, refreshed in the background.
 async function kept(req){

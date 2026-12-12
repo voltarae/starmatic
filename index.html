@@ -445,6 +445,25 @@ button.sq{min-width:44px;padding-inline:.4rem}
 .wiz-door .sub{display:block}
 @media (max-width:480px){.wiz-door{grid-template-columns:52px minmax(0,1fr)}.wiz-door button{grid-column:1/-1}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Constellations: shared skies shown as game cartridges on a shelf (like the plant arcade's deck cartridges) */
+.cst-shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:1.1rem}
+.cst-shelf li{display:flex}
+.cst-cart{position:relative;width:100%;text-align:left;display:flex;flex-direction:column;gap:.5rem;padding:.6rem .7rem .8rem;background:#dcdfd9;color:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--gc,var(--teal));font-weight:400}
+.cst-cart::after{content:"";position:absolute;top:-3px;right:-3px;width:20px;height:20px;background:linear-gradient(225deg,var(--paper) 50%,var(--ink) 50%,var(--ink) calc(50% + 3px),transparent calc(50% + 3px))}
+.cst-ridges{display:block;height:8px;margin-right:18px;background:repeating-linear-gradient(90deg,rgba(13,13,13,.4) 0 2px,transparent 2px 6px)}
+.cst-label{display:flex;flex-direction:column;gap:.2rem;background:var(--night);color:var(--paper);border:2px solid var(--ink);border-top:6px solid var(--gc,var(--teal));padding:.6rem}
+.cst-label .cst-emoji{font-size:1.8rem;line-height:1}
+.cst-label b{font-family:var(--head);font-weight:400;font-size:1.55rem;line-height:1}
+.cst-by{font-size:.85rem;color:#cfeff0}
+.cst-sum{font-size:.9rem}
+.cst-meta{font-size:.85rem;font-weight:700}
+.cst-tag{align-self:flex-start;font-size:.8rem;font-weight:700;background:var(--teal-deep);color:#fff;padding:.05rem .45rem}
+.cst-tag.new{background:#a8411f}
+@media (prefers-reduced-motion:no-preference){.cst-cart{transition:transform .15s ease,box-shadow .15s ease}.cst-cart:hover,.cst-cart:focus-visible{transform:translate(-2px,-4px) rotate(-1deg);box-shadow:8px 9px 0 var(--gc,var(--teal))}}
+.cst-pic{font-size:2.4rem;display:flex !important;align-items:center;justify-content:center;aspect-ratio:1}
+.cst-pick{border:2px solid var(--rule);padding:.6rem .8rem;margin:0;display:flex;flex-direction:column;gap:.3rem}
+.cst-pick legend{font-weight:700;padding:0 .3rem}
+.cst-stars,.cst-steps{margin:.4rem 0 0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.25rem}
 </style>
 </head>
 <body>
@@ -921,7 +940,7 @@ const colorOf = g => (COLORS.find(c => c[0] === g.color) || COLORS[0])[1];
 const outcomeById = id => { for (const g of S.galaxies){ const o = g.outcomes.find(o => o.id === id); if (o) return [g,o]; } return [null,null]; };
 
 // ---------------- Keeping the sky (this browser) ----------------
-function blank(){ return {v:1, example:false, goal:{title:"", why:""}, galaxies:[], courses:[], study:[], snacks:[], orbit:orbitBlank()}; }
+function blank(){ return {v:1, example:false, goal:{title:"", why:""}, galaxies:[], courses:[], study:[], snacks:[], orbit:orbitBlank(), constellations:[]}; }
 function normalize(d){
   const s = blank();
   s.example = !!d.example;
@@ -940,6 +959,7 @@ function normalize(d){
     ...(e.kind === "tutor" ? {xp: Math.min(TUTOR_CAP, Math.max(0, Math.round(+e.xp||0)))} : {})}));
   s.snacks = (Array.isArray(d.snacks) ? d.snacks : []).map(snackFrom).filter(Boolean);
   s.orbit = orbitFrom(d.orbit);
+  s.constellations = cstMarks(d.constellations);      // the shared Constellations this sky was built from (they hold no progress)
   return s;
 }
 // A galaxy can have dates (a unit that runs Jan 6 to Jan 24). Both are optional; a galaxy without them has no keys for them.
@@ -1046,7 +1066,7 @@ function render(daily){
   // "guide" is the Build page (build a sky with AI or a worksheet); it was called Guide before Starla became your guide
   const tabs = [["sky","🌌","Sky"],["orbit","🤖",esc(ON())],["classes","📚","Classes"],["study","📖","Study"],["guide","🛠️","Build"],["file","💾","Save"]];
   $("#views").innerHTML = tabs.map(([k,i,n]) => `<button class="tab" data-view="${k}"${k===view ? ` aria-current="page"` : ""}><span class="ic" aria-hidden="true">${i}</span><span class="lb">${n}</span></button>`).join("");
-  $("#note").innerHTML = S.example ? `<div class="note"><span>👋 This is an example sky: tap around and try it. Nothing is kept until you start your own.</span><span class="bar-row"><button class="fill" data-act="wizard">Set up my sky</button><button class="plain" data-act="own">Start empty</button></span></div>` : (acctNote() || backupNote());
+  $("#note").innerHTML = S.example ? `<div class="note"><span>👋 This is an example sky: tap around and try it. Nothing is kept until you start your own.</span><span class="bar-row"><button class="fill" data-act="wizard">Set up my sky</button><button class="plain" data-act="cst">🌠 Constellations</button><button class="plain" data-act="own">Start empty</button></span></div>` : (acctNote() || backupNote());
   const r = compute();
   $("#game").innerHTML = view === "classes" ? classesView(r) : view === "study" ? studyView(r) : view === "orbit" ? orbitView(r) : skyView(r);
   if (view === "orbit") orbitMount(daily);
@@ -1060,7 +1080,7 @@ function skyView(r){
     ${orbCard(r)}
     <div class="empty"><h3>🌌 Your sky is empty</h3>
       <p style="margin:0">Add a galaxy for each skill your goal needs. For a cinematographer that could be Camera, Lighting, Composition, Color and Set Life. Then add your classes and log your study to light them up.</p>
-      <div class="bar-row"><button class="teal" data-act="wizard">🤖 Set it up with ${esc(ON())}</button><button class="plain" data-act="new-galaxy">＋ Add a galaxy</button><button class="plain" data-view="guide">🧭 Build it with AI or a worksheet</button></div></div>`;
+      <div class="bar-row"><button class="teal" data-act="wizard">🤖 Set it up with ${esc(ON())}</button><button class="plain" data-act="new-galaxy">＋ Add a galaxy</button><button class="plain" data-view="guide">🧭 Build it with AI or a worksheet</button><button class="plain" data-act="cst">🌠 Start from a Constellation</button></div></div>`;
   return `
     ${goalCard(r)}
     ${orbCard(r)}
@@ -1727,6 +1747,7 @@ function readIncoming(text){
   if (!text) throw new Error("Paste a file, an AI's answer or a filled-in worksheet first.");
   const data = jsonIn(text) || readWorksheet(text);
   if (!data) throw new Error("That isn't a Starmatic file or worksheet. Paste the whole thing, starting with { or GOAL:");
+  if (data.starmaticConstellation) return {sky: cstSky(readConstellation(data))};             // a shared Constellation
   if (data.goalGalaxy || data.goal || Array.isArray(data.galaxies)) return {sky: normalize({...friendly(data), example:false})};
   const list = Array.isArray(data.courses) ? data.courses : Array.isArray(data.classes) ? data.classes : [data];       // Syllabus Quest file, or one class
   const courses = list.map(raw => { try { return courseFrom(raw); } catch(e){ return null; } }).filter(Boolean);
@@ -1767,11 +1788,12 @@ function mergeSky(inc){
   }
   for (const e of inc.study) if (!S.study.some(x => x.id === e.id)){
     S.study.push({...e, galaxy: gmap[e.galaxy] || "", outcome: e.outcome ? omap[e.outcome] || null : null}); n.study++; }
-  for (const x of inc.snacks || []) if (!S.snacks.some(y => y.id === x.id)){ S.snacks.push({...x, galaxy: gmap[x.galaxy] || ""}); n.snacks++; }
+  for (const x of inc.snacks || []) if (!S.snacks.some(y => y.id === x.id || (y.galaxy === gmap[x.galaxy] && y.type === x.type && same(y.title, x.title)))){ S.snacks.push({...x, galaxy: gmap[x.galaxy] || ""}); n.snacks++; }
   // the star bot keeps the best of both: her XP, her best answer streak, the gear she wears, and a name if she had none
   const o = inc.orbit, me = S.orbit;
   if (o && me){ me.xp = Math.max(me.xp, o.xp || 0); me.best = Math.max(me.best, o.best || 0);
     me.wear = [...new Set([...(me.wear || []), ...(o.wear || [])])]; if (!me.name && o.name) me.name = o.name; }
+  if ((inc.constellations || []).length) S.constellations = cstMarks([...(S.constellations || []), ...inc.constellations]);
   return n;
 }
 function mergeCount(inc){ const keep = S; S = JSON.parse(JSON.stringify(S)); try { return mergeSky(inc); } finally { S = keep; } }
@@ -1808,6 +1830,9 @@ function guideSheet(){
     <div class="wiz-door"><span class="pic" aria-hidden="true">${orbSVG({face:"happy", pose:"wave", gear:S.orbit.wear})}</span>
       <div><b>Step by step with ${esc(ON())}</b><span class="sub">For teachers setting up a course, and for students planning skills or a syllabus. About 5 minutes.</span></div>
       <button class="teal" id="gd-wiz">Start</button></div>
+    <div class="wiz-door cst-door"><span class="pic cst-pic" aria-hidden="true">🌠</span>
+      <div><b>Constellations</b><span class="sub">Skies other learners made and shared, like game cartridges. Add one to your sky, or make your own to share.</span></div>
+      <button class="teal" id="gd-cst">Browse</button></div>
     <details open><summary>✨ Let an AI map your goal</summary>
       <p class="sub">Copy this prompt into Claude or another AI assistant and add your goal at the end. It asks a few questions, then answers with your sky. Paste its whole answer below.</p>
       <div class="prompt" id="gd-prompt"></div>
@@ -1839,6 +1864,7 @@ function guideSheet(){
       a.download = "starmatic-worksheet.txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     card.querySelector("#gd-ws-here").onclick = () => { if (!box.value.trim()) box.value = WORKSHEET; box.rows = 16; box.focus(); fresh(); };
     card.querySelector("#gd-wiz").onclick = () => wizard();
+    card.querySelector("#gd-cst").onclick = () => cstShelf();
     card.querySelector("#gd-syl").onclick = () => ensureOwn(() => { view = "classes"; render(); importSheet(); });
     card.querySelector("#gd-file").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { box.value = String(r.result).slice(0, 600000); fresh(); }; r.readAsText(f); };
     box.oninput = fresh;
@@ -2506,6 +2532,346 @@ function fileSheet(){
   });
 }
 
+// ---------------- Constellations: skies people share ----------------
+// A Constellation is a learning map someone made and shared, like a game cartridge: a goal, its galaxies with
+// their stars (the order they open in), and optional snacks for the star bot. It holds nothing personal: no XP,
+// no grades, no classes, no study log, nothing marked mastered. The shared library is the constellations/
+// folder of this repo; anyone can add one through GitHub (constellations/README.md). constellations/index.json
+// lists them; tools/constellations.js checks every file with the same rules as readConstellation() below.
+// Adding one goes through mergeSky(), so nothing a player has is removed, and the ids are worked out from the
+// Constellation's own ids and the words of each star, so adding a newer version only adds what's new.
+// S.constellations remembers which ones are in the sky: [{id, title, version, by, added}].
+const CST_REPO = "voltarae/starmatic";
+const CST_LICENSES = {"CC-BY-SA-4.0":["CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0/"], "CC-BY-4.0":["CC BY 4.0","https://creativecommons.org/licenses/by/4.0/"], "CC0-1.0":["CC0 (public domain)","https://creativecommons.org/publicdomain/zero/1.0/"]};
+const CST_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const CST_DRAFT = "goal-galaxy-cst-draft";
+const CST_MAX = 1000000;                         // the most a shared link may unpack to, in bytes
+const cstSlug = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 60).replace(/-+$/, "");
+const hash36 = s => { let h = 0x811c9dc5; for (const ch of String(s)){ h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+const ctext = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : "";
+const cstHave = id => (S.constellations || []).find(x => x.id === id);
+const cstMark = c => ({id:c.id, title:c.title, version:c.version, by:c.by, added:todayISO()});
+function cstMarks(list){                          // the "in your sky" list, cleaned; one entry per id, newest version
+  const out = [];
+  for (const x of Array.isArray(list) ? list : []){
+    if (!x || typeof x.id !== "string" || !CST_ID.test(x.id)) continue;
+    const m = {id:x.id, title:String(x.title || x.id).slice(0, 80), version:Math.max(1, Math.round(+x.version || 1)), by:String(x.by || "").slice(0, 60), added:isoDay(x.added) ? x.added : todayISO()};
+    const have = out.find(y => y.id === m.id); if (!have) out.push(m); else if (m.version > have.version) Object.assign(have, m);
+  }
+  return out;
+}
+// Read a Constellation file (from the library, a file, a pasted text or a link). Lenient like normalize(): bad parts
+// are dropped. Throws a plain-words error when nothing usable is left.
+function readConstellation(d){
+  if (!d || typeof d !== "object" || d.starmaticConstellation !== 1) throw new Error("That isn't a Constellation file.");
+  const id = String(d.id || "").toLowerCase();
+  if (!CST_ID.test(id) || id.length > 60) throw new Error("This Constellation has no proper id.");
+  const gals = (Array.isArray(d.galaxies) ? d.galaxies : []).filter(g => g && typeof g.id === "string" && CST_ID.test(g.id) && ctext(g.name, 60)).slice(0, 30).map(g => ({
+    id:g.id.slice(0, 40), name:ctext(g.name, 60), emoji:ctext(g.emoji, 8) || "✨", color:COLORS.some(c => c[0] === g.color) ? g.color : "",
+    target:Math.min(100, Math.max(1, Math.round(+g.target || 20))),
+    after:g.after && typeof g.after.galaxy === "string" ? {galaxy:g.after.galaxy, level:Math.min(100, Math.max(1, Math.round(+g.after.level || 5)))} : null,
+    stars:(Array.isArray(g.stars) ? g.stars : []).map(s => ctext(s, 200)).filter((s, i, all) => s && all.findIndex(x => same(x, s)) === i).slice(0, 40)}))
+    .filter((g, i, all) => g.stars.length && all.findIndex(x => x.id === g.id) === i);
+  if (!gals.length) throw new Error("This Constellation has no galaxies with stars in them.");
+  const gids = new Set(gals.map(g => g.id));
+  for (const g of gals) if (g.after && (!gids.has(g.after.galaxy) || g.after.galaxy === g.id)) g.after = null;
+  for (const g of gals){ const seen = new Set([g.id]); let at = g;                 // "after" links that go round in a circle are cut
+    while (at.after){ if (seen.has(at.after.galaxy)){ at.after = null; break; } seen.add(at.after.galaxy); at = gals.find(x => x.id === at.after.galaxy); } }
+  const snacks = (Array.isArray(d.snacks) ? d.snacks : []).filter(s => s && gids.has(s.galaxy)).slice(0, 300).map(s => {
+    const x = snackFrom({...s, id:"x"}); if (!x) return null;
+    const o = {galaxy:s.galaxy, type:x.type, title:x.title.slice(0, 120)};
+    if (x.items) o.items = x.items.slice(0, 20); else if (x.date) o.date = x.date;
+    else { if (x.img) o.img = x.img; if (x.body) o.body = x.body.slice(0, 600); if (x.note) o.note = x.note.slice(0, 200); }
+    return o; }).filter(Boolean);
+  const tags = [...new Set((Array.isArray(d.tags) ? d.tags : []).map(t => ctext(t, 24)).filter(Boolean))].slice(0, 8);
+  return {starmaticConstellation:1, id, title:ctext(d.title, 80) || id, summary:ctext(d.summary, 300), by:ctext(d.by, 60) || "someone",
+    ...(typeof d.link === "string" && /^https:\/\/[^\s"<>]+$/.test(d.link) && d.link.length <= 200 ? {link:d.link} : {}),
+    license:CST_LICENSES[d.license] ? d.license : "", version:Math.max(1, Math.round(+d.version || 1)),
+    emoji:ctext(d.emoji, 8) || "✨", color:COLORS.some(c => c[0] === d.color) ? d.color : "Teal", tags,
+    goal:{title:ctext(d.goal && d.goal.title, 120), why:ctext(d.goal && d.goal.why, 400)}, galaxies:gals, snacks};
+}
+// A Constellation as a sky, ready for openSky() or mergeSky().
+function cstSky(c){
+  const gid = id => `cst-${c.id}-${id}`;
+  const galaxies = c.galaxies.map((g, i) => ({id:gid(g.id), name:g.name, emoji:g.emoji, color:g.color || COLORS[i % COLORS.length][0], target:g.target,
+    after:g.after ? {id:gid(g.after.galaxy), level:g.after.level} : null,
+    outcomes:g.stars.map(t => ({id:`${gid(g.id)}-${hash36(t.toLowerCase())}`, text:t, mastered:false, from:null}))}));
+  const snacks = c.snacks.map(s => ({...s, id:`cst-${c.id}-s-${hash36(s.type + "|" + s.title.toLowerCase())}`, galaxy:gid(s.galaxy)}));
+  return normalize({goal:{...c.goal}, galaxies, courses:[], study:[], snacks, constellations:[cstMark(c)]});
+}
+// The file people download and share: only what a Constellation has, in a fixed order.
+function cstFile(c){
+  const o = {starmaticConstellation:1, id:c.id, title:c.title, summary:c.summary, by:c.by};
+  if (c.link) o.link = c.link;
+  Object.assign(o, {license:c.license || "CC-BY-SA-4.0", version:c.version, emoji:c.emoji, color:c.color, tags:c.tags, goal:c.goal.why ? c.goal : {title:c.goal.title},
+    galaxies:c.galaxies.map(g => ({id:g.id, name:g.name, emoji:g.emoji, ...(g.color ? {color:g.color} : {}), target:g.target, after:g.after, stars:g.stars}))});
+  if (c.snacks.length) o.snacks = c.snacks;
+  return o;
+}
+const cstText = c => JSON.stringify(cstFile(c), null, 2) + "\n";
+const cstCount = c => { const n = c.galaxies.reduce((s, g) => s + g.stars.length, 0);
+  return [`${c.galaxies.length} ${c.galaxies.length === 1 ? "galaxy" : "galaxies"}`, `${n} ${n === 1 ? "star" : "stars"}`, c.snacks.length ? `${c.snacks.length} ${c.snacks.length === 1 ? "snack" : "snacks"}` : ""].filter(Boolean).join(" · "); };
+
+// ---- links: ?c=<id> opens one from the library; #cst=<packed> carries a whole Constellation in the link ----
+const cstHome = () => location.origin + location.pathname.replace(/index\.html$/, "");
+const b64u = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), ch => ch.charCodeAt(0));
+async function cstPack(c){
+  const json = JSON.stringify(cstFile(c));
+  if (typeof CompressionStream === "function"){
+    const buf = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer();
+    return "z." + b64u(new Uint8Array(buf));
+  }
+  return "j." + b64u(new TextEncoder().encode(json));
+}
+async function cstUnpack(s){
+  const kind = s.slice(0, 2), bytes = unb64u(s.slice(2));
+  if (kind === "j.") return JSON.parse(new TextDecoder().decode(bytes));
+  if (kind !== "z." || typeof DecompressionStream !== "function") throw new Error("This browser can't open that link.");
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(), parts = [];
+  let size = 0;
+  for (;;){ const {done, value} = await reader.read(); if (done) break; size += value.length;
+    if (size > CST_MAX){ reader.cancel(); throw new Error("That link holds too much."); } parts.push(value); }
+  return JSON.parse(await new Blob(parts).text());
+}
+async function cstLink(c, fromLib){ return fromLib ? `${cstHome()}?c=${encodeURIComponent(c.id)}` : `${cstHome()}#cst=${await cstPack(c)}`; }
+// A pasted file, a pasted link (either kind), or nothing usable.
+async function cstFromText(text){
+  text = String(text || "").trim();
+  const packed = text.match(/[#&]cst=([\w.-]+)/); if (packed) return {c:readConstellation(await cstUnpack(packed[1]))};
+  const lib = text.match(/^https?:\/\/\S*[?&]c=([a-z0-9-]+)/); if (lib) return {c:await cstFetch(lib[1]), lib:true};
+  const d = jsonIn(text); if (!d) throw new Error("Paste a Constellation file (it starts with {) or a link to one.");
+  return {c:readConstellation(d)};
+}
+
+// ---- the library ----
+let cstLib = null;
+async function cstLibrary(){
+  if (cstLib) return cstLib;
+  const r = await fetch("constellations/index.json", {cache:"no-cache"});
+  if (!r.ok) throw new Error("no library");
+  const d = await r.json();
+  cstLib = (Array.isArray(d.constellations) ? d.constellations : []).filter(e => e && typeof e.id === "string" && CST_ID.test(e.id) && e.title);
+  return cstLib;
+}
+async function cstFetch(id){
+  let r; try { r = await fetch(`constellations/${encodeURIComponent(id)}.json`, {cache:"no-cache"}); } catch(err){ throw new Error("The Constellation library can't be reached right now."); }
+  if (!r.ok) throw new Error("That Constellation isn't in the library.");
+  return readConstellation(await r.json());
+}
+function cstStatus(id, version){
+  const h = cstHave(id);
+  return !h ? "" : version > h.version ? `<span class="cst-tag new">Update ready</span>` : `<span class="cst-tag">In your sky</span>`;
+}
+function cstCart(e){
+  const n = [`${+e.galaxies || 0} ${+e.galaxies === 1 ? "galaxy" : "galaxies"}`, `${+e.stars || 0} stars`, +e.snacks ? `${+e.snacks} snacks` : ""].filter(Boolean).join(" · ");
+  return `<li><button class="cst-cart" data-cst="${esc(e.id)}" style="--gc:${colorOf(e)}">
+    <span class="cst-ridges" aria-hidden="true"></span>
+    <span class="cst-label"><span class="cst-emoji" aria-hidden="true">${esc(e.emoji || "✨")}</span><b>${esc(e.title)}</b><span class="cst-by">by ${esc(e.by)}</span></span>
+    <span class="cst-sum">${esc(e.summary || "")}</span><span class="cst-meta">${n}</span>${cstStatus(e.id, +e.version || 1)}</button></li>`;
+}
+function cstShelf(){
+  openSheet(`
+    <p class="kick">Constellations</p><h3>Learn what others mapped</h3>
+    <p style="margin:0">A Constellation is a sky someone made and shared: a goal, the galaxies on the way, their stars, and snacks for ${esc(ON())} to quiz you on. Pick one like a game cartridge. Adding it puts its galaxies and stars in your sky; nothing you have is removed.</p>
+    <label>Find a Constellation<input id="cs-q" type="search" placeholder="Camera, guitar, Spanish…" autocomplete="off"></label>
+    <p id="cs-count" class="sub" role="status" aria-live="polite" style="margin:0">Loading the library…</p>
+    <ul class="cst-shelf" id="cs-list" aria-label="Constellations in the library"></ul>
+    <details id="cs-open-box"><summary>📂 Open a Constellation file or link</summary>
+      <p class="sub">Someone sent you a Constellation? Open the file, or paste the file or its link.</p>
+      <label>Constellation file<input id="cs-file" type="file" accept=".json,application/json,text/plain"></label>
+      <label>Or paste it<textarea id="cs-text" rows="4" placeholder="A Constellation file or link"></textarea></label>
+      <div class="actions" style="justify-content:flex-start"><button class="plain" id="cs-open">Open it</button></div>
+    </details>
+    <div class="wiz-door"><span class="pic" aria-hidden="true">${orbSVG({face:"happy", pose:"wave", gear:S.orbit.wear})}</span>
+      <div><b>Make your own</b><span class="sub">Turn galaxies from your sky into a Constellation, share it with a link, or send it to the library on GitHub.</span></div>
+      <button class="teal" id="cs-make">Make one</button></div>
+    <div id="cs-err" class="err" role="alert"></div>
+    <div class="actions"><button class="plain" data-close="1">Close</button></div>`,
+  card => {
+    const list = card.querySelector("#cs-list"), count = card.querySelector("#cs-count"), q = card.querySelector("#cs-q"), err = card.querySelector("#cs-err");
+    let all = [];
+    const show = () => {
+      const w = q.value.trim().toLowerCase();
+      const hit = all.filter(e => !w || [e.title, e.summary, e.by, ...(e.tags || [])].join(" ").toLowerCase().includes(w));
+      list.innerHTML = hit.map(cstCart).join("");
+      count.textContent = !all.length ? "The library is empty so far. Be the first: make one and send it in." : w ? (hit.length ? `${hit.length} of ${all.length} match “${q.value.trim()}”.` : `None match “${q.value.trim()}”. Try another word, or make one yourself.`) : `${all.length} ${all.length === 1 ? "Constellation" : "Constellations"} in the library.`;
+    };
+    cstLibrary().then(l => { all = l; show(); }).catch(() => { count.textContent = "The library can't be reached right now. You can still open a Constellation file or link."; });
+    q.oninput = show;
+    list.onclick = e => { const b = e.target.closest("[data-cst]"); if (!b) return;
+      cstFetch(b.dataset.cst).then(c => cstPage(c, {lib:true})).catch(x => { err.textContent = x.message; }); };
+    const box = card.querySelector("#cs-text");
+    card.querySelector("#cs-file").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { box.value = String(r.result).slice(0, CST_MAX); err.textContent = ""; }; r.readAsText(f); };
+    card.querySelector("#cs-open").onclick = () => cstFromText(box.value).then(x => cstPage(x.c, {lib:x.lib, shared:!x.lib})).catch(x => { err.textContent = x.message; });
+    card.querySelector("#cs-make").onclick = () => cstMake();
+  });
+}
+
+// ---- one Constellation: look inside, add it, share it ----
+function cstPage(c, {lib = false, shared = false} = {}){
+  const h = cstHave(c.id), mine = hasSky(), upd = h && c.version > h.version;
+  const lic = CST_LICENSES[c.license], gname = id => (c.galaxies.find(g => g.id === id) || {}).name || id;
+  const addLabel = !mine ? "Start my sky with it" : upd ? "Add the update" : "Add to my sky";
+  openSheet(`
+    <p class="kick">Constellation${shared ? " · shared with you" : ""}</p><h3>${esc(c.emoji)} ${esc(c.title)}</h3>
+    <p class="sub" style="margin:0">by ${c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener noreferrer">${esc(c.by)}</a>` : esc(c.by)} · ${cstCount(c)}${c.version > 1 ? ` · version ${c.version}` : ""}</p>
+    ${h ? `<p style="margin:0">${upd ? `🆕 A newer version is here. Adding it brings in what's new; nothing you have changes.` : `✅ This Constellation is in your sky.`}</p>` : ""}
+    ${c.summary ? `<p style="margin:0">${esc(c.summary)}</p>` : ""}
+    ${c.goal.title ? `<p style="margin:0"><b>Goal:</b> ${esc(c.goal.title)}${c.goal.why ? `<br><span class="sub">${esc(c.goal.why)}</span>` : ""}</p>` : ""}
+    <ol class="wiz-sumlist" aria-label="Galaxies, in the order they open">${c.galaxies.map((g, i) => `<li style="--gc:${colorOf({color:g.color || COLORS[i % COLORS.length][0]})}">
+      <b>${esc(g.emoji)} ${esc(g.name)}</b><span class="sub">${g.stars.length} ${g.stars.length === 1 ? "star" : "stars"}${g.after ? ` · opens when ${esc(gname(g.after.galaxy))} reaches level ${g.after.level}` : " · open from the start"}</span>
+      <details><summary>Its stars</summary><ul class="cst-stars">${g.stars.map(s => `<li>${esc(s)}</li>`).join("")}</ul></details></li>`).join("")}</ol>
+    ${c.snacks.length ? `<p class="sub" style="margin:0">🍪 ${c.snacks.length} ${c.snacks.length === 1 ? "snack" : "snacks"} for ${esc(ON())} to quiz you on.</p>` : ""}
+    ${c.tags.length ? `<p class="sub" style="margin:0">${c.tags.map(t => `#${esc(t)}`).join(" ")}</p>` : ""}
+    <p class="sub" style="margin:0">${lic ? `Shared under <a href="${lic[1]}" target="_blank" rel="noopener noreferrer">${lic[0]}</a>: you may use it, change it and share it${c.license === "CC0-1.0" ? "" : `, giving credit to ${esc(c.by)}`}${c.license === "CC-BY-SA-4.0" ? " and sharing changed versions the same way" : ""}.` : "No license was given with this Constellation, so ask its maker before sharing it further."}</p>
+    <details id="cp-share"><summary>🔗 Share it</summary>
+      <p class="sub">${lib ? "A link to this Constellation in the library." : "This link carries the whole Constellation, so it works without the library."} Anyone who opens it sees this page.</p>
+      <label>Link<input id="cp-url" readonly value=""></label>
+      <div class="actions" style="justify-content:flex-start"><button class="plain" id="cp-copy">Copy the link</button><button class="plain" id="cp-dl">Download the file</button></div>
+    </details>
+    <div id="cp-msg" class="sub" role="status"></div>
+    <div class="actions"><button class="plain" data-close="1">Back</button>${mine ? `<button class="plain" id="cp-new">Start a new sky with it</button>` : ""}<button class="fill" id="cp-add">${addLabel}</button></div>`,
+  card => {
+    const msg = card.querySelector("#cp-msg"), add = card.querySelector("#cp-add"), url = card.querySelector("#cp-url");
+    const say = (t, bad) => { msg.textContent = t; msg.className = bad ? "err" : "sub"; };
+    cstLink(c, lib).then(l => { url.value = l; }).catch(() => { url.value = ""; });
+    card.querySelector("#cp-copy").onclick = async ev => {
+      try { await navigator.clipboard.writeText(url.value); ev.target.textContent = "Copied"; } catch(err){ url.focus(); url.select(); ev.target.textContent = "Selected: copy it"; } };
+    card.querySelector("#cp-dl").onclick = () => cstDownload(c);
+    add.onclick = () => cstAdd(c, add, say);
+    const nw = card.querySelector("#cp-new");
+    if (nw) nw.onclick = () => armed(nw, "Tap again: this replaces your sky", () => { safeCopy("Before starting a sky from a Constellation"); const sky = cstSky(c); sky.orbit = S.orbit; openSky(sky); toast(`🌠 ${c.title}: your new sky is ready`); });
+  });
+}
+function cstAdd(c, btn, say){
+  const inc = cstSky(c);
+  if (!hasSky()){ if (!S.example) inc.orbit = S.orbit; openSky(inc); toast(`🌠 ${c.title} is your sky now`); return; }
+  if (!btn.dataset.armed){
+    const t = tally(mergeCount(inc));
+    say(t ? `This adds ${t} to your sky. Nothing you have is removed or overwritten.` : "Your sky already has everything in this Constellation. Adding it marks it as in your sky.", false);
+    btn.dataset.armed = "1"; btn.textContent = "Tap again to add"; return;
+  }
+  safeCopy("Before adding a Constellation");
+  const n = mergeSky(inc); view = "sky"; closeSheet(); commit();
+  toast(tally(n) ? `🌠 Added ${tally(n)}` : `🌠 ${c.title} is in your sky`);
+}
+function cstDownload(c){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([cstText(c)], {type:"application/json"}));
+  a.download = `${c.id}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// ---- make your own from your sky ----
+// Only the goal, galaxy names and order, stars and snacks go in. XP, grades, classes, the study log, dates, what's
+// mastered, and pictures stay out. The answers are kept in this browser (CST_DRAFT) for next time.
+function cstMake(){
+  if (S.example || !S.galaxies.some(g => g.outcomes.length)){
+    return openSheet(`<p class="kick">Constellations</p><h3>Make your own</h3>
+      <p style="margin:0">A Constellation is made from your own sky: its goal, galaxies and stars. ${S.example ? "Start your own sky first" : "Add a galaxy with a few stars first"}, then come back here to share it.</p>
+      <div class="actions"><button class="plain" data-close="1">Close</button><button class="fill" data-act="wizard">Set it up with ${esc(ON())}</button></div>`,
+      card => { card.querySelector('[data-act="wizard"]').onclick = () => wizard(); });
+  }
+  let d = {}; try { d = JSON.parse(localStorage.getItem(CST_DRAFT)) || {}; } catch(err){}
+  const gals = S.galaxies.filter(g => g.outcomes.length), skip = S.galaxies.length - gals.length;
+  const picked = new Set(Array.isArray(d.gals) ? d.gals.filter(id => gals.some(g => g.id === id)) : []);
+  const on = id => !picked.size || picked.has(id);
+  const v = (k, dflt = "") => esc(d[k] != null ? d[k] : dflt);
+  openSheet(`
+    <p class="kick">Constellations</p><h3>Make a Constellation</h3>
+    <p style="margin:0">Share the map of your sky so others can learn the same things. Only the goal, the galaxies you pick, their stars and snacks go in. Your XP, grades, classes, study log and what you've mastered stay private.</p>
+    <label>Title<input id="cm-title" value="${v("title", S.goal.title)}" maxlength="80" placeholder="Intro to lighting"></label>
+    <label>What people will learn<textarea id="cm-summary" rows="3" maxlength="300" placeholder="A sentence or two: who it's for and what they'll be able to do.">${v("summary")}</textarea></label>
+    <div class="row"><label>Your name or GitHub name<input id="cm-by" value="${v("by")}" maxlength="60"></label><label>Your link (optional)<input id="cm-link" type="url" value="${v("link")}" placeholder="https://…" maxlength="200"></label></div>
+    <div class="row"><label>Emoji<input id="cm-emoji" value="${v("emoji", (gals[0] || {}).emoji || "✨")}" maxlength="8"></label>
+      <label>Color<select id="cm-color">${COLORS.map(([n]) => `<option ${n === (d.color || "Teal") ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+    <label>Tags (optional, with commas)<input id="cm-tags" value="${v("tags")}" placeholder="film, camera, beginner"></label>
+    <label>Goal<input id="cm-goal" value="${v("goal", S.goal.title)}" maxlength="120"></label>
+    <label>Why it's worth learning (optional)<textarea id="cm-why" rows="2" maxlength="400">${v("why", S.goal.why)}</textarea></label>
+    <fieldset class="cst-pick"><legend>Galaxies to share</legend>
+      ${gals.map(g => `<label class="check"><input type="checkbox" value="${esc(g.id)}" ${on(g.id) ? "checked" : ""}> ${esc(g.emoji)} ${esc(g.name)} <span class="sub">(${g.outcomes.length} ${g.outcomes.length === 1 ? "star" : "stars"})</span></label>`).join("")}
+      ${skip ? `<p class="sub" style="margin:0">${skip === 1 ? "A galaxy with no stars yet is" : `${skip} galaxies with no stars yet are`} left out.</p>` : ""}
+    </fieldset>
+    <label class="check"><input id="cm-snacks" type="checkbox" ${d.snacks === false ? "" : "checked"}> Include the snacks from these galaxies <span class="sub" id="cm-sn"></span></label>
+    <div class="row"><label>File name<input id="cm-id" value="${v("id")}" placeholder="made from the title" maxlength="60"></label><label>Version<input id="cm-ver" inputmode="numeric" value="${v("version", 1)}"></label></div>
+    <p class="sub" style="margin:0">Raise the version when you change a Constellation you've shared: people who added it see "Update ready".</p>
+    <label>License<select id="cm-lic">${Object.entries(CST_LICENSES).map(([k, [n]]) => `<option value="${k}" ${k === (d.license || "CC-BY-SA-4.0") ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+    <p class="sub" style="margin:0">CC BY-SA 4.0 lets anyone use and change it as long as they credit you and share their changes the same way, like Starmatic's own license. Share only what you made or have the right to share.</p>
+    <details id="cm-gh"><summary>🌐 Send it to the library on GitHub</summary>
+      <ol class="cst-steps">
+        <li>Tap <b>Open GitHub</b>. Sign in, or make a free GitHub account.</li>
+        <li>Your file is already filled in (if it's very long, it's copied instead: paste it into the big box).</li>
+        <li>Tap <b>Commit changes</b>, then <b>Propose changes</b> and <b>Create pull request</b>. GitHub makes your own copy of Starmatic for this by itself.</li>
+        <li>A check reads your file and says in plain words if anything needs fixing. Once it's added, your Constellation is on everyone's shelf.</li>
+      </ol>
+      <p class="sub">Rather not use GitHub's editor? <a id="cm-issue" target="_blank" rel="noopener noreferrer" href="https://github.com/${CST_REPO}/issues/new?template=constellation.yml">Send it as a form</a> and paste the file there. The full guide is in <a target="_blank" rel="noopener noreferrer" href="https://github.com/${CST_REPO}/blob/main/constellations/README.md">constellations/README.md</a>.</p>
+      <div class="actions" style="justify-content:flex-start"><a class="btnlink" id="cm-open-gh" target="_blank" rel="noopener noreferrer" href="#">Open GitHub</a></div>
+    </details>
+    <div id="cm-msg" class="sub" role="status"></div>
+    <div class="actions"><button class="plain" data-close="1">Cancel</button><button class="plain" id="cm-copy">Copy the file</button><button class="plain" id="cm-dl">Download</button><button class="fill" id="cm-look">See it &amp; share</button></div>`,
+  card => {
+    const $c = s => card.querySelector(s), msg = $c("#cm-msg");
+    const say = (t, bad) => { msg.textContent = t; msg.className = bad ? "err" : "sub"; };
+    const read = () => {
+      const keep = new Set([...card.querySelectorAll(".cst-pick input:checked")].map(i => i.value));
+      return {title:$c("#cm-title").value.trim(), summary:$c("#cm-summary").value.trim(), by:$c("#cm-by").value.trim(), link:$c("#cm-link").value.trim(),
+        emoji:$c("#cm-emoji").value.trim(), color:$c("#cm-color").value, tags:$c("#cm-tags").value, goal:$c("#cm-goal").value.trim(), why:$c("#cm-why").value.trim(),
+        gals:[...keep], snacks:$c("#cm-snacks").checked, id:$c("#cm-id").value.trim(), version:$c("#cm-ver").value.trim(), license:$c("#cm-lic").value};
+    };
+    const snackLine = () => { const keep = new Set(read().gals), n = S.snacks.filter(s => keep.has(s.galaxy) && s.type !== "picture").length;
+      $c("#cm-sn").textContent = `(${n} ${n === 1 ? "snack" : "snacks"}; pictures stay out)`; };
+    // Build the Constellation from the answers, or say what's missing.
+    const build = quiet => {   // quiet: only look, don't fill in the file name
+      const a = read(); try { localStorage.setItem(CST_DRAFT, JSON.stringify(a)); } catch(err){}
+      const keep = new Set(a.gals), chosen = S.galaxies.filter(g => keep.has(g.id) && g.outcomes.length);
+      const miss = [!a.title && "a title", !a.summary && "what people will learn", !a.by && "your name", !a.goal && "the goal", !chosen.length && "at least one galaxy"].filter(Boolean);
+      if (miss.length) throw new Error(`Add ${miss.length > 1 ? miss.slice(0, -1).join(", ") + " and " + miss[miss.length - 1] : miss[0]} first.`);
+      if (a.link && !/^https:\/\/[^\s"<>]+$/.test(a.link)) throw new Error("Your link must start with https://");
+      const id = cstSlug(a.id || a.title);
+      if (!id) throw new Error("Give it a title (or a file name) with some letters or numbers in it.");
+      const gid = new Map(chosen.map(g => [g.id, CST_ID.test(g.id) && g.id.length <= 40 ? g.id : "g-" + hash36(g.id)]));
+      const c = readConstellation({starmaticConstellation:1, id, title:a.title, summary:a.summary, by:a.by, link:a.link || undefined, license:a.license,
+        version:Math.max(1, Math.round(+a.version || 1)), emoji:a.emoji || "✨", color:a.color, tags:a.tags.split(","), goal:{title:a.goal, why:a.why},
+        galaxies:chosen.map(g => ({id:gid.get(g.id), name:g.name, emoji:g.emoji, color:g.color, target:g.target,
+          after:g.after && gid.has(g.after.id) ? {galaxy:gid.get(g.after.id), level:g.after.level} : null, stars:g.outcomes.map(o => o.text)})),
+        snacks:a.snacks ? S.snacks.filter(s => gid.has(s.galaxy) && s.type !== "picture").map(s => ({...s, galaxy:gid.get(s.galaxy)})) : []});
+      if (!a.id && !quiet) $c("#cm-id").value = id;
+      return c;
+    };
+    const ghLink = quiet => { let c; try { c = build(quiet); } catch(err){ return null; }
+      const text = cstText(c), base = `https://github.com/${CST_REPO}/new/main/constellations?filename=${encodeURIComponent(c.id + ".json")}`;
+      const full = `${base}&value=${encodeURIComponent(text)}`;
+      return {c, text, href: full.length <= 7500 ? full : base, filled: full.length <= 7500}; };
+    const gh = $c("#cm-open-gh");
+    gh.onclick = e => { const g = ghLink(); if (!g){ e.preventDefault(); try { build(); } catch(err){ say(err.message, true); } return; }
+      gh.href = g.href; if (!g.filled && navigator.clipboard) navigator.clipboard.writeText(g.text).then(() => say("The file is copied: paste it into the big box on GitHub.", false), () => {}); };
+    const ghHref = () => { const g = ghLink(true); gh.href = g ? g.href : "#"; };   // kept current, so the link can be copied or opened in a new tab
+    card.addEventListener("input", () => { say("", false); snackLine(); ghHref(); });
+    card.addEventListener("change", () => { snackLine(); ghHref(); });
+    snackLine(); ghHref();
+    $c("#cm-copy").onclick = async ev => { let c; try { c = build(); } catch(err){ return say(err.message, true); }
+      try { await navigator.clipboard.writeText(cstText(c)); ev.target.textContent = "Copied"; say("Copied. Paste it into a message, an email or GitHub.", false); }
+      catch(err){ say("This browser won't copy here. Use Download instead.", true); } };
+    $c("#cm-dl").onclick = () => { let c; try { c = build(); } catch(err){ return say(err.message, true); } cstDownload(c); say(`Downloaded ${c.id}.json.`, false); };
+    $c("#cm-look").onclick = () => { let c; try { c = build(); } catch(err){ return say(err.message, true); } cstPage(c, {}); };
+  });
+}
+// Opened from a link: ?c=<id>, ?constellations (the shelf), or #cst=<packed>.
+function cstAsked(){
+  const q = new URLSearchParams(location.search), m = location.hash.match(/^#cst=([\w.-]+)$/);
+  let want = null;
+  if (q.has("c")){ want = {lib:String(q.get("c")).toLowerCase()}; q.delete("c"); }
+  else if (q.has("constellations")){ want = {shelf:true}; q.delete("constellations"); }
+  if (m) want = {packed:m[1]};
+  if (want) history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + (m ? "" : location.hash));
+  return want;
+}
+function cstOpenAsked(w){
+  if (w.shelf) return cstShelf();
+  if (w.lib) return (CST_ID.test(w.lib) ? cstFetch(w.lib) : Promise.reject(new Error("That isn't a Constellation link.")))
+    .then(c => cstPage(c, {lib:true})).catch(err => { cstShelf(); toast(err.message); });
+  cstUnpack(w.packed).then(readConstellation).then(c => cstPage(c, {shared:true})).catch(() => toast("That Constellation link is broken or cut off."));
+}
+
 // ---------------- Starla, the star bot ----------------
 // A pet who lives in the sky. She reads what's due from your classes and study log and tells you the
 // one thing worth doing next. You feed her "snacks": short notes of what you learned, each filed under
@@ -3136,6 +3502,7 @@ document.addEventListener("click", e => {
   if (a === "acct-connect") return acctConnect();
   if (a === "acct-off"){ acctOff(); render(); return; }
   if (a === "wizard") wizard();
+  else if (a === "cst") cstShelf();
   else if (a === "own") ensureOwn(() => { view = "sky"; render(); galaxyEdit(null); });
   else if (a === "goal") goalSheet();
   else if (a === "new-galaxy") galaxyEdit(null);
@@ -3155,6 +3522,7 @@ let bannerT; function banner(big, small){ const b = $("#banner"); b.innerHTML = 
 // ---------------- Start ----------------
 (function start(){
   const back = acctReturn(), asked = acctAsked();   // back: "connected" when the page has just come back from voltarae.com
+  const cst = cstAsked();                            // a Constellation link: ?c=<id>, ?constellations or #cst=…
   S = load() || exampleSky();
   if (!S.example && !S.goal.title && !S.galaxies.length && S.courses.length) view = "classes";
   before = snapshot();
@@ -3171,6 +3539,7 @@ let bannerT; function banner(big, small){ const b = $("#banner"); b.innerHTML = 
   }
   else if (asked){ acctPatch({sky:asked, rev:-1}); acctConnect(); }   // not connected here yet: connect, then open that sky
   else acctCheck();
+  if (cst && !back && !asked) cstOpenAsked(cst);
 })();
 // Losing and finding the connection. The sky is saved on this device either way.
 addEventListener("offline", () => { render(); toast("📴 Offline. Everything still saves on this device."); });

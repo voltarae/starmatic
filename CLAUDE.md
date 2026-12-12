@@ -15,7 +15,16 @@ It lives at voltarae.github.io/goal-galaxy. Volta works from an iPad; explain th
   sky files and the test file name. Renaming them would strand players' skies.
 - Offline, every change is saved on the device. With a Starmatic account connected, changes made offline go up
   when the connection is back (the `online` event), or the next time the game opens.
-- Goals are build-your-own. Don't add preset skies to the game.
+- Goals are build-your-own. Don't add preset skies to the game. Shared learning maps are Constellations:
+  files in `constellations/`, listed in `constellations/index.json` and fetched only when a player opens the
+  shelf (Build → Constellations, `?constellations`, `?c=<id>`, or a `#cst=` share link). Never put one inside
+  `index.html`.
+- Constellations: `readConstellation()` in `index.html` and `tools/constellations.js` read the same format
+  (`starmaticConstellation:1`); change both together. In a sky, a Constellation's galaxies get ids
+  `cst-<id>-<galaxy>`, stars and snacks get ids hashed from their text, and `S.constellations` lists what was
+  added (id, version), so adding one twice changes nothing and a newer version shows "Update ready". "Make your
+  own" shares only the goal, galaxies, stars and snacks: never progress, grades, classes, the study log or
+  pictures. After a merge, `constellations-index.yml` rebuilds `index.json` on `main`.
 - Starmatic accounts are optional: skies saved on voltarae.com (WordPress, in the voltarae.com repo under
   `themes/volta/starmatic/`, API `/wp-json/starmatic/v1/`). Connecting sends the player to
   `/starmatic/connect/`, which comes back with a device pass in the address (`#stm_token=…`); the game sends it
@@ -66,7 +75,7 @@ npx playwright test
 
 ## Saved files
 
-A sky file is the game's own JSON: `{goalGalaxy:1, goal, galaxies, courses, study, snacks, orbit}`. Read
+A sky file is the game's own JSON: `{goalGalaxy:1, goal, galaxies, courses, study, snacks, orbit, constellations}`. Read
 `normalize()`, `friendly()` and `mergeSky()` in `index.html` before changing the shape; old files
 must keep opening. Ids of galaxies, stars, classes and quests are how "Add to my sky" matches
 things, so never renumber them in a file someone may already have loaded.
