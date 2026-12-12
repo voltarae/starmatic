@@ -66,7 +66,7 @@ test("a Constellation from the shelf starts a sky, and adding it twice adds noth
   expect(s.example).toBe(false);
   expect(s.goal).toBe(DIT.goal.title);
   expect(s.galaxies.map(g => g.name)).toEqual(DIT.galaxies.map(g => g.name));
-  expect(s.galaxies[1].after).toBe("Offload");
+  expect(s.galaxies[1].after).toBe(DIT.galaxies.find(g => g.id === DIT.galaxies[1].after.galaxy).name);
   expect(s.snacks).toBe(DIT.snacks.length);
   expect(s.marks).toEqual([`dit-basics@${DIT.version}`]);
   await page.reload();
