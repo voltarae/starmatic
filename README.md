@@ -60,6 +60,18 @@ Open **Build** in the game (it was called Guide). You don't have to type a sky i
 
 If you already have a sky, **Add to my sky** (in Build and in Save) tells you what a file would add, then adds it. Nothing you have is removed or overwritten: a galaxy or class you already have only gains the stars and quests it's missing, and due dates for quests that have none, so adding the same file twice changes nothing. **Open this file** replaces your sky instead.
 
+## Constellations: learning maps to share
+
+A Constellation is someone's map of a goal: its galaxies in the order to learn them, their stars, and snacks for
+Starla to quiz you on. Open **Build → Constellations** (or [the shelf](https://voltarae.github.io/starmatic/?constellations))
+to start a sky from one, or add it to the sky you have. Your progress stays yours.
+
+- **Make your own** from your sky: choose the galaxies to share. Your grades, classes, study log, what you've
+  mastered and pictures always stay out.
+- **Share it** with a link that carries the whole Constellation, or as a file.
+- **Put it on the shelf for everyone** with a pull request to [`constellations/`](constellations/README.md).
+  The game opens GitHub with your file filled in; the checks say in plain words if anything needs fixing.
+
 ## Offline, and on your home screen
 
 After one visit, Starmatic opens with no connection: a small service worker (`sw.js`) keeps the page, fonts and icons on the device. When there is a connection it fetches the page fresh, so updates arrive the next time you open it. Everything you do offline is saved on the device, and with a Starmatic account connected, those changes go up to the account as soon as the connection is back.
@@ -96,7 +108,7 @@ Because it's only static files, it's hosted free on GitHub Pages. To make your o
 
 ## Tests
 
-Every pull request runs the game in a real browser at phone size (`.github/workflows/tests.yml`): scoring, worksheets and AI answers, **Add to my sky**, backup and restore, and opening with no connection. The Starmatic account is tested with the test playing voltarae.com's part. To run them yourself:
+Every pull request runs the game in a real browser at phone size (`.github/workflows/tests.yml`): scoring, worksheets and AI answers, **Add to my sky**, Constellations, backup and restore, and opening with no connection. The same tests check every Constellation in `constellations/`. The Starmatic account is tested with the test playing voltarae.com's part. To run them yourself:
 
 ```
 cd tests
@@ -117,6 +129,7 @@ npx playwright test
 
 - Bebas Neue (Dhamraj Kalaivanan) and Courier Prime (Alan Dague-Greene): SIL Open Font License 1.1.
 - Code and pixel art: © 2026 Volta Rae, GNU AGPL v3 or later (see `LICENSE` and `NOTICE.md`).
+- Constellations in `constellations/`: by the people named in each file, under the Creative Commons license each file names.
 
 ## Support Starmatic
 

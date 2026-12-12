@@ -1,0 +1,47 @@
+{
+  "starmaticConstellation": 1,
+  "id": "your-constellation-name",
+  "title": "What people will learn",
+  "summary": "One or two sentences: who it's for and what they'll be able to do at the end.",
+  "by": "Your name or GitHub name",
+  "link": "https://github.com/your-github-name",
+  "license": "CC-BY-SA-4.0",
+  "version": 1,
+  "emoji": "✨",
+  "color": "Teal",
+  "tags": ["subject", "another subject"],
+  "goal": {
+    "title": "What someone can become or do by the end",
+    "why": "Why it's worth learning (optional)"
+  },
+  "galaxies": [
+    {
+      "id": "first-skill",
+      "name": "The first skill",
+      "emoji": "🪐",
+      "color": "Teal",
+      "target": 20,
+      "after": null,
+      "stars": [
+        "Something you can be seen doing, like: Light a face with one lamp",
+        "Another thing you'll be able to do"
+      ]
+    },
+    {
+      "id": "second-skill",
+      "name": "A skill that opens later",
+      "emoji": "🌟",
+      "color": "Blue",
+      "target": 20,
+      "after": {"galaxy": "first-skill", "level": 5},
+      "stars": [
+        "A star in the second galaxy"
+      ]
+    }
+  ],
+  "snacks": [
+    {"galaxy": "first-skill", "type": "term", "title": "A word to know", "body": "What it means, in a sentence."},
+    {"galaxy": "first-skill", "type": "fact", "title": "A fact worth remembering", "body": "The fact."},
+    {"galaxy": "second-skill", "type": "list", "title": "Key points", "items": ["First point", "Second point", "Third point"]}
+  ]
+}
